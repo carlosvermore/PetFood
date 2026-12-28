@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La app se conecta a la API local por HTTP en la red Wi-Fi (sin TLS en LAN).
+     Este riesgo está documentado en docs/iso/iso-27001.md y en el README. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,0 +1,21 @@
+[project]
+name = "petfood-desktop"
+version = "1.0.0"
+description = "Aplicacion de escritorio PetFood Hub: anfitrion de la API y panel administrativo"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "petfood-api",
+    "PySide6>=6.8,<7.0",
+    "qrcode[pil]>=7.4",
+    "httpx>=0.27,<1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["petfood_desktop"]
+
+[tool.uv.sources]
+petfood-api = { workspace = true }

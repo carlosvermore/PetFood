@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", "Nunito", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+  --color-brand-950: #0b3b3e;
+
+  --color-cream: #fffbf5;
+  --color-sand: #fff4e8;
+  --color-sun-50: #fff7ed;
+  --color-sun-100: #ffedd5;
+  --color-sun-200: #fed7aa;
+  --color-sun-500: #f97316;
+  --color-sun-600: #ea580c;
+  --color-ink: #0f2e2f;
+  --color-ink-soft: #48605f;
+
+  --shadow-soft: 0 18px 45px -22px rgba(11, 74, 78, 0.38);
+  --shadow-card: 0 10px 30px -18px rgba(11, 74, 78, 0.35);
+  --radius-4xl: 2rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream text-ink antialiased;
+    background-image:
+      radial-gradient(1200px 500px at 110% -10%, rgba(45, 212, 191, 0.18), transparent 60%),
+      radial-gradient(900px 420px at -10% 10%, rgba(20, 184, 166, 0.14), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-brand-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-orange,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-150 select-none;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-brand-700 text-white shadow-sm hover:bg-brand-800 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply border border-brand-200 bg-white text-brand-800 hover:border-brand-400 hover:bg-brand-50 active:scale-[0.98];
+  }
+
+  .btn-orange {
+    @apply bg-sun-500 text-white shadow-sm hover:bg-sun-600 active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply text-ink-soft hover:bg-brand-50 hover:text-brand-800;
+  }
+
+  .btn-danger {
+    @apply bg-rose-600 text-white hover:bg-rose-700 active:scale-[0.98];
+  }
+
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-7 py-3.5 text-base;
+  }
+
+  .input {
+    @apply w-full rounded-2xl border border-brand-100 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft/50 transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+    @apply disabled:cursor-not-allowed disabled:bg-brand-50/40;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold tracking-wide text-ink-soft uppercase;
+  }
+
+  .card {
+    @apply rounded-3xl border border-brand-100/80 bg-white shadow-card;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
+  .table-th {
+    @apply px-4 py-3 text-left text-[11px] font-bold tracking-wider text-ink-soft uppercase;
+  }
+
+  .table-td {
+    @apply px-4 py-3 text-sm text-ink;
+  }
+
+  .link {
+    @apply font-semibold text-brand-700 underline-offset-4 hover:underline;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full bg-brand-100/80 px-3.5 py-1.5 text-xs font-bold tracking-wider text-brand-800 uppercase;
+  }
+
+  .field-error {
+    @apply mt-1 text-xs font-medium text-rose-600;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.22s ease-out both;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+/* Impresión limpia para reportes */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

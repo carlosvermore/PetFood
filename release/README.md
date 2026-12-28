@@ -1,0 +1,112 @@
+# Artefactos de la versión 1.0.0 — PetFood
+
+Todos los artefactos fueron generados el **2026-12-28** a partir del código de la rama `main`
+(ver `git log`) y verificados antes de la entrega.
+
+| Archivo | Tamaño | Descripción |
+|---|---|---|
+| `PetFoodHub-Setup-1.0.0-windows-x64.exe` | ~51,5 MB | Instalador Windows x64 (Inno Setup 7). Instala por usuario, crea accesos directos y desinstalador. |
+| `PetFoodHub-1.0.0-windows-x64-portable.zip` | ~68,9 MB | Versión portable: descomprimir y ejecutar `PetFoodHub.exe`. |
+| `PetFood-1.0.0-android-debug.apk` | ~10,6 MB | APK Android para clientes (`com.petfood.app` 1.0.0, Android 8.0+, firmado con clave de depuración). |
+| `SHA256SUMS.txt` | — | Hashes SHA-256 de los tres artefactos anteriores. |
+| `PetFoodHub/` | ~153,9 MB | Carpeta generada por PyInstaller (salida de build, no se versiona). |
+
+> La carpeta `release/PetFoodHub/` y los archivos de compilación intermedios no se versionan; se
+> regeneran con `scripts/build_desktop.ps1`. Los tres artefactos distribuibles y
+> `SHA256SUMS.txt` sí forman parte de la entrega.
+
+## 1. Requisitos
+
+- **Windows 10/11 x64** (anfitrión). No requiere Python, Node ni Java instalados.
+- Puerto TCP **8000** libre (si está ocupado al iniciar, PetFood Hub elige automáticamente el
+  siguiente puerto libre y lo guarda en `desktop.json`).
+- Antivirus/SmartScreen: el instalador no está firmado digitalmente con certificado comercial; si
+  Windows muestra una advertencia, elegir «Más información → Ejecutar de todas formas».
+- **Android:** teléfono o tableta con Android 8.0 o superior conectado a la misma red Wi-Fi que el
+  PC anfitrión.
+- Firewall de Windows: permitir el tráfico entrante TCP en redes **privadas** para el puerto del
+  servidor. Ejemplo (PowerShell como administrador):
+  ```powershell
+  New-NetFirewallRule -DisplayName "PetFood API LAN" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private
+  ```
+
+## 2. Instalación en Windows
+
+1. Ejecutar `PetFoodHub-Setup-1.0.0-windows-x64.exe` y seguir el asistente (instalación por
+   usuario en `%LOCALAPPDATA%\Programs\PetFoodHub`, sin permisos de administrador).
+2. Abrir **PetFood Hub** desde el menú Inicio (o el acceso directo del escritorio si se marcó).
+3. **Primer inicio:** aparece el asistente para crear la tienda (nombre), el administrador (nombre,
+   correo y contraseña) y deja el servidor iniciado automáticamente.
+4. En la sección **Servidor** verifica la dirección LAN (`http://<IP-del-PC>:8000`) y el código QR.
+   Los clientes pueden abrir la tienda en el navegador o instalar el APK y pegar esa dirección.
+5. En el navegador del mismo PC: `http://127.0.0.1:8000/` (tienda), `/admin` (administración web)
+   y `/api/docs` (Swagger local).
+
+**Datos del usuario:** `%LOCALAPPDATA%\PetFood\` contiene `petfood.db`, `media/`, `logs/`,
+`backups/`, `desktop.json` y `.jwt_secret`. Desinstalar PetFood Hub **no** borra esta carpeta.
+
+**Respaldo y restauración:** en la sección Servidor → «Crear respaldo ahora». Los ZIP se guardan
+en `%LOCALAPPDATA%\PetFood\backups`. Restaurar detiene el servidor, verifica el ZIP, reemplaza la
+base y vuelve a iniciar el servidor; por seguridad exige iniciar sesión nuevamente.
+
+## 3. Instalación del APK Android
+
+1. Copiar `PetFood-1.0.0-android-debug.apk` al teléfono (cable USB, WhatsApp/Telegram, etc.).
+2. Permitir la instalación de aplicaciones de origen desconocido cuando el sistema lo solicite.
+3. Abrir **PetFood**, escribir la URL LAN que muestra el escritorio (por ejemplo
+   `http://192.168.1.20:8000`) y pulsar «Conectar con mi tienda».
+4. Si no conecta: confirmar que el celular y el PC están en la misma red (no en red de invitados),
+   que el servidor está en ejecución y que el firewall permite el puerto en red privada.
+
+> La app usa HTTP local (sin TLS) en la LAN. No se solicitan datos de tarjetas ni se realizan
+> cobros en línea: los pagos son en efectivo o transferencia verificada por la tienda.
+
+## 4. Verificación de integridad
+
+```powershell
+Get-FileHash -Algorithm SHA256 release\PetFoodHub-Setup-1.0.0-windows-x64.exe
+Get-FileHash -Algorithm SHA256 release\PetFoodHub-1.0.0-windows-x64-portable.zip
+Get-FileHash -Algorithm SHA256 release\PetFood-1.0.0-android-debug.apk
+Get-Content release\SHA256SUMS.txt
+```
+
+## 5. Verificación funcional rápida
+
+1. `http://127.0.0.1:8000/api/v1/health` responde `{"status":"ok","app":"PetFood API",...}`.
+2. `http://127.0.0.1:8000/` muestra la tienda PetFood con 5 categorías y 10 productos con imagen.
+3. Iniciar sesión como administrador en el escritorio y crear un pedido desde la web o instalar el
+   APK y crearlo desde el celular.
+4. En el escritorio, **Pedidos** muestra el pedido en `Pendiente`; avanzarlo hasta `Entregado` y
+   verificar que el stock disminuye y el pago pasa a `Pagado`.
+5. Descargar el CSV en **Reportes** y verificar que incluye el pedido.
+
+## 6. Limitaciones conocidas
+
+- Red local por HTTP (sin TLS), riesgo aceptado y documentado en `docs/iso/iso-27001.md`.
+- Sin pasarela de pago real ni facturación electrónica.
+- SQLite dimensionado para una tienda pequeña (decenas de usuarios concurrentes).
+- El instalador no está firmado digitalmente; el APK es de depuración.
+- No se incluye escaneo de QR en la app Android: la URL se escribe manualmente (el escritorio
+  muestra el QR para copiarla).
+
+## 7. Reconstrucción desde el código fuente
+
+```powershell
+uv sync
+cd apps/web; npm install; npm run build; cd ../..
+pwsh -File scripts/build_desktop.ps1
+cd apps/mobile; ./gradlew.bat assembleDebug; cd ../..
+```
+
+Herramientas necesarias: `uv`, Node.js, JDK 17, Android SDK 35, PyInstaller (incluido en las
+dependencias de desarrollo) e Inno Setup 7 (o 6) para el instalador.
+
+## 8. Solución de problemas
+
+| Síntoma | Causa probable | Acción |
+|---|---|---|
+| La web no abre desde otro dispositivo | Firewall de Windows o red de invitados | Crear la regla de firewall y usar la misma red privada. |
+| La app Android no conecta | URL incorrecta o servidor detenido | Verificar la URL en la sección Servidor; probar `http://IP:PUERTO/api/v1/health` en el navegador del teléfono. |
+| «El puerto 8000 ya está en uso» | Otro programa usa el puerto | PetFood Hub elige otro puerto libre al arrancar; revisar la URL mostrada en Servidor. |
+| SmartScreen bloquea el instalador | Instalador sin firma comercial | «Más información → Ejecutar de todas formas». |
+| El teléfono muestra «Sin conexión» | Wi-Fi con aislamiento de clientes (AP isolation) | Usar otro router o compartir datos móviles del PC. |

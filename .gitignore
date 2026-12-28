@@ -1,0 +1,57 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+
+# Node / web
+node_modules/
+apps/web/dist/
+apps/web/playwright-report/
+apps/web/test-results/
+apps/web/coverage/
+*.tsbuildinfo
+
+# Android / Gradle
+.gradle/
+apps/mobile/build/
+apps/mobile/app/build/
+apps/mobile/local.properties
+apps/mobile/.kotlin/
+*.jks
+*.keystore
+keystore.properties
+captures/
+
+# Desktop builds
+apps/desktop/build/
+apps/desktop/dist/
+apps/desktop/*.egg-info/
+/build/
+/release/PetFoodHub/
+
+# QA / tool outputs
+qa/tmp/
+qa/zap/
+*.log
+!qa/**/*.txt
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

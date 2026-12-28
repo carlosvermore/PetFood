@@ -1,0 +1,8 @@
+Name   Version ID              Fix Versions
+------ ------- --------------- ------------
+pillow 13.0.0  CVE-2026-137940
+
+Name            Skip Reason
+--------------- -------------------------------
+petfood-api     distribution marked as editable
+petfood-desktop distribution marked as editable

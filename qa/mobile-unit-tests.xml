@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.petfood.app.data.FormattingTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-28T23:41:22" hostname="SLB-5RC06J3" time="0.204">
+  <properties/>
+  <testcase name="formatMoneyWithTwoDecimals" classname="com.petfood.app.data.FormattingTest" time="0.101"/>
+  <testcase name="normalizeBaseUrlRejectsInvalidValues" classname="com.petfood.app.data.FormattingTest" time="0.058"/>
+  <testcase name="normalizeBaseUrlAcceptsLocalAddressesAndCleansPaths" classname="com.petfood.app.data.FormattingTest" time="0.001"/>
+  <testcase name="orderLabelsAndTimelineFollowBackendStateMachine" classname="com.petfood.app.data.FormattingTest" time="0.02"/>
+  <testcase name="formatMoneyCopWithoutDecimals" classname="com.petfood.app.data.FormattingTest" time="0.001"/>
+  <testcase name="formatDateIsTolerant" classname="com.petfood.app.data.FormattingTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
