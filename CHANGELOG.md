@@ -65,6 +65,10 @@ métricas, instaladores y automatización de calidad.
     con evidencia en `qa/qa-funcional-e2e.txt`.
   - Documento IEEE, requisitos, UML, ADR, mapeo ISO 9001/27001/25010/29119, plan de pruebas,
     métricas, guion de video y bitácora.
+  - Documento IEEE también en Word (`docs/ieee/PetFood_IEEE.docx`) con Arial 12, interlineado 1,5,
+    márgenes de 2,54 cm, portada, títulos jerárquicos, figuras centradas con pie, tabla de contenido
+    paginada y referencias con hipervínculos; se genera con `scripts/build_ieee_docx.py` y se valida
+    automáticamente (PDF no incluido).
   - Pipeline de GitLab CI y script `scripts/quality.ps1`.
 - **Empaquetado**: ejecutable portable `PetFoodHub.exe` (PyInstaller), ZIP portable e instalador
   Windows `PetFoodHub-Setup-1.0.0-windows-x64.exe` (Inno Setup) con verificación de instalación,

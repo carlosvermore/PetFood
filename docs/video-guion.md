@@ -186,5 +186,6 @@ PetFood Hub, API en `:8000`, web y app Android en la LAN.
 2. Subir el video a YouTube (no listado), Google Drive o OneDrive con permiso de lectura para el
    docente.
 3. Reemplazar los marcadores `[pegar aquí el enlace...]` en `README.md`, `docs/ieee/proyecto.md`
-   y este documento.
+   y este documento; actualizar los datos de portada y regenerar `docs/ieee/PetFood_IEEE.docx` con
+   `uv run python scripts/build_ieee_docx.py`.
 4. Hacer commit y push al repositorio GitLab.

@@ -343,7 +343,8 @@ def create_order(db: Session, user: User, payload: OrderCreate, settings: Settin
         if result.rowcount != 1:
             db.rollback()
             raise ConflictError("Stock insuficiente para completar el pedido")
-    # ... crear Order, OrderItem, OrderHistory, InventoryMovement y auditoria en la misma transaccion
+    # ... crear Order, OrderItem, OrderHistory, InventoryMovement
+    #     y auditoria en la misma transaccion
 ```
 
 **Imágenes.** `services/media.py` acepta JPG, PNG y WebP de hasta 2 MB, verifica que el archivo sea
@@ -399,7 +400,8 @@ estado mediante `mutableStateOf`. `ApiClient` (OkHttp + `org.json`) implementa l
 endpoints, renueva tokens y traduce errores a mensajes en español. La navegación se resuelve con
 Navigation Compose: conexión al servidor, inicio, tienda, producto, carrito, checkout, pedidos,
 detalle, cuenta, direcciones, favoritos, login y registro. La conexión se configura con la URL LAN
-que muestra el escritorio (el usuario puede copiarla o escanear el QR mostrado en el PC).
+que muestra el escritorio (el usuario puede copiarla y escribirla en la app; el escritorio muestra
+además un código QR con esa dirección).
 
 ## VII. Pruebas y resultados
 
@@ -551,21 +553,21 @@ producción; (7) realizar una evaluación de usabilidad y accesibilidad con usua
 
 ## Referencias
 
-[1] ISO, *ISO 9001:2015 Quality management systems — Requirements*, Ginebra: International Organization for Standardization, 2015.
+[1] ISO, *ISO 9001:2015 Quality management systems — Requirements*, Ginebra: International Organization for Standardization, 2015. [En línea]. Disponible en: <https://www.iso.org/standard/62085.html>
 
-[2] ISO/IEC, *ISO/IEC 27001:2022 Information security, cybersecurity and privacy protection — Information security management systems — Requirements*, 2022.
+[2] ISO/IEC, *ISO/IEC 27001:2022 Information security, cybersecurity and privacy protection — Information security management systems — Requirements*, 2022. [En línea]. Disponible en: <https://www.iso.org/standard/27001>
 
-[3] IETF, *RFC 9106: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications*, 2021.
+[3] IETF, *RFC 9106: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications*, 2021. [En línea]. Disponible en: <https://www.rfc-editor.org/rfc/rfc9106.html>
 
-[4] M. Jones, J. Bradley y N. Sakimura, *RFC 7519: JSON Web Token (JWT)*, IETF, 2015.
+[4] M. Jones, J. Bradley y N. Sakimura, *RFC 7519: JSON Web Token (JWT)*, IETF, 2015. [En línea]. Disponible en: <https://www.rfc-editor.org/rfc/rfc7519.html>
 
 [5] PyCQA, *Bandit: a tool designed to find common security issues in Python code*. [En línea]. Disponible en: <https://bandit.readthedocs.io/>
 
-[6] ISO/IEC, *ISO/IEC 25010:2023 Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model*, 2023.
+[6] ISO/IEC, *ISO/IEC 25010:2023 Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model*, 2023. [En línea]. Disponible en: <https://www.iso.org/standard/25010>
 
-[7] ISO/IEC/IEEE, *ISO/IEC/IEEE 29119-1:2022 Software and systems engineering — Software testing — Part 1: General concepts* y *29119-3:2021 Test documentation*, 2021–2022.
+[7] ISO/IEC/IEEE, *ISO/IEC/IEEE 29119-1:2022 Software and systems engineering — Software testing — Part 1: General concepts* y *29119-3:2021 Test documentation*, 2021–2022. [En línea]. Disponible en: <https://www.iso.org/standard/81291.html>
 
-[8] IEEE, *ISO/IEC/IEEE 29148:2018 Systems and software engineering — Life cycle processes — Requirements engineering*, 2018.
+[8] IEEE, *ISO/IEC/IEEE 29148:2018 Systems and software engineering — Life cycle processes — Requirements engineering*, 2018. [En línea]. Disponible en: <https://www.iso.org/standard/72089.html>
 
 [9] S. Ramírez, *FastAPI Documentation*. [En línea]. Disponible en: <https://fastapi.tiangolo.com/>
 
@@ -575,9 +577,9 @@ producción; (7) realizar una evaluación de usabilidad y accesibilidad con usua
 
 [12] M. Nygard, «Documenting Architecture Decisions», *Cognitect Blog*, 2011. [En línea]. Disponible en: <https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions>
 
-[13] I. Sommerville, *Ingeniería de Software*, 10.ª ed. México: Pearson, 2016.
+[13] I. Sommerville, *Ingeniería de Software*, 10.ª ed. México: Pearson, 2016. [En línea]. Disponible en: <https://software-engineering-book.com/>
 
-[14] M. Fowler, *Patterns of Enterprise Application Architecture*. Boston: Addison-Wesley, 2002.
+[14] M. Fowler, *Patterns of Enterprise Application Architecture*. Boston: Addison-Wesley, 2002. [En línea]. Disponible en: <https://martinfowler.com/books/eaa.html>
 
 [15] OWASP Foundation, *OWASP Application Security Verification Standard (ASVS)* y *OWASP Top 10*. [En línea]. Disponible en: <https://owasp.org/>
 
@@ -600,12 +602,17 @@ producción; (7) realizar una evaluación de usabilidad y accesibilidad con usua
 
 ### Anexo B. Distribución del trabajo del equipo
 
+**TABLA VII. DISTRIBUCIÓN DEL TRABAJO DEL EQUIPO**
+
 | Integrante | Responsabilidades principales | Porcentaje |
 |---|---|---|
 | _[Integrante 1]_ | _[Backend / API / base de datos / seguridad]_ | _[%]_ |
 | _[Integrante 2]_ | _[Escritorio / empaquetado / documentación ISO]_ | _[%]_ |
 | _[Integrante 3]_ | _[Web / móvil / pruebas / métricas]_ | _[%]_ |
 
-> **Nota para el equipo:** completar nombres, afiliación, porcentajes y enlace del video antes de
-> exportar este documento al formato de plantilla IEEE (dos columnas, Times New Roman 10 pt) para
-> la entrega final.
+> **Nota para el equipo:** completar nombres, afiliación, porcentajes y enlace del video en la
+> versión Word (`docs/ieee/PetFood_IEEE.docx`) antes de la entrega final; los campos pendientes
+> aparecen resaltados en amarillo. El documento Word se regenera con
+> `uv run python scripts/build_ieee_docx.py` y aplica el formato solicitado: Arial 12, interlineado
+> 1,5, márgenes de 2,54 cm, portada, títulos jerárquicos, figuras centradas con pie, tabla de
+> contenido paginada y referencias con hipervínculos.

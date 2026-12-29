@@ -248,7 +248,8 @@ Salidas principales: `qa/pytest-report.html`, `qa/coverage/html/index.html`,
 
 ## Documentación
 
-- [Documento IEEE del proyecto](docs/ieee/proyecto.md)
+- [Documento IEEE del proyecto (fuente Markdown)](docs/ieee/proyecto.md) y
+  [versión Word (.docx)](docs/ieee/PetFood_IEEE.docx)
 - [Especificación de requisitos](docs/requisitos.md)
 - [Arquitectura y UML (Mermaid)](docs/uml/README.md)
 - [Sistema de calidad y normas ISO](docs/iso/README.md):
@@ -261,12 +262,31 @@ Salidas principales: `qa/pytest-report.html`, `qa/coverage/html/index.html`,
 - [Artefactos de la versión y verificación](release/README.md)
 - [Bitácora de cambios](CHANGELOG.md)
 
+### Documento IEEE en Word
+
+`docs/ieee/PetFood_IEEE.docx` se genera a partir de `docs/ieee/proyecto.md` con
+`uv run python scripts/build_ieee_docx.py` y aplica el formato solicitado: **Arial 12** en el
+cuerpo, **interlineado 1,5**, **márgenes de 2,54 cm**, **portada** independiente sin numeración,
+**títulos jerárquicos** (Heading 1/2/3), **figuras centradas con pie** (`Fig. N.`), **tabla de
+contenido** con enlaces internos y números de página, **tablas y código en Arial 10** con
+interlineado sencillo, y **referencias con hipervínculos** clicables (las 17 referencias).
+
+- Los datos pendientes del equipo (institución, programa, autores, docente, ciudad, porcentajes y
+  enlace del video) aparecen **resaltados en amarillo** en el `.docx`; se pueden editar directamente
+  en Word o en `docs/ieee/proyecto.md` y regenerar el documento.
+- En Windows con Microsoft Word instalado, el generador consulta Word en solo lectura para calcular
+  la página de cada título y deja la tabla de contenido paginada; `--skip-word` omite ese paso y
+  `--validate` verifica el archivo generado. El script no guarda cambios desde Word ni genera PDF.
+- Las figuras 1–3 (Mermaid) están en `docs/ieee/figuras/` y las capturas en
+  `docs/evidencias/desktop/`.
+
 ## Repositorio y enlaces
 
 - **Repositorio GitLab:** <https://gitlab.com/na-group1433853/NA-project>
 - **Video de sustentación:** _pendiente de grabación por el equipo_ (guion en
   [`docs/video-guion.md`](docs/video-guion.md)).
-- **Autores:** _[completar nombres de los integrantes en `docs/ieee/proyecto.md`]_
+- **Autores:** _[completar nombres de los integrantes en `docs/ieee/proyecto.md` o directamente en
+  `docs/ieee/PetFood_IEEE.docx`]_
 
 ## Estructura
 
@@ -278,7 +298,7 @@ apps/
   mobile/    Proyecto Android Kotlin + Jetpack Compose (Gradle Wrapper incluido)
 docs/        IEEE, requisitos, UML, ISO, QA, métricas, ADR, guion de video y evidencias
 qa/          Evidencias de pruebas (pytest, cobertura, Bandit, pip-audit, Radon, Locust, web/Android)
-scripts/     Automatización: calidad, build de escritorio, capturas, carga y medios semilla
+scripts/     Automatización: calidad, build de escritorio, documento IEEE, capturas, carga y medios
 packaging/   Spec de PyInstaller, icono e instalador Inno Setup
 release/     Instaladores, APK, checksums y guía de artefactos
 ```
