@@ -27,7 +27,7 @@ from .config import (
 from .main_window import MainWindow
 from .server import ApiServer, setup_logging
 from .setup_wizard import SetupWizard
-from .theme import STYLESHEET
+from .theme import apply_theme
 
 
 def ensure_standard_streams() -> None:
@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         app = QApplication([sys.argv[0] if sys.argv else "petfood-hub", *qt_args])
     app.setApplicationName("PetFood Hub")
     app.setOrganizationName("PetFood")
-    app.setStyleSheet(STYLESHEET)
+    apply_theme(app)
     font = app.font()
     font.setPointSize(10)
     app.setFont(font)

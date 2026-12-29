@@ -94,6 +94,7 @@ class MainWindow(QMainWindow):
         self.currency = CurrencyFormatter()
         self.pages: dict[str, QWidget] = {}
         self.nav_buttons: dict[str, QPushButton] = {}
+        self.nav_section_labels: dict[str, QLabel] = {}
         self._loaded: set[str] = set()
         self._pending_page: str | None = None
         self.current_key: str | None = None
@@ -154,9 +155,20 @@ class MainWindow(QMainWindow):
         nav_layout = QVBoxLayout(nav_wrap)
         nav_layout.setContentsMargins(10, 4, 10, 8)
         nav_layout.setSpacing(3)
-        for section_title, entries in NAV_SECTIONS:
+        for section_index, (section_title, entries) in enumerate(NAV_SECTIONS):
+            if section_index > 0:
+                nav_layout.addSpacing(8)
+                divider = QFrame()
+                divider.setObjectName("sidebarDivider")
+                divider.setFixedHeight(1)
+                divider.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+                nav_layout.addWidget(divider)
+                nav_layout.addSpacing(2)
             caption = QLabel(section_title)
             caption.setObjectName("sidebarSection")
+            caption.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            caption.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+            self.nav_section_labels[section_title] = caption
             nav_layout.addWidget(caption)
             for key, label in entries:
                 button = QPushButton(label)

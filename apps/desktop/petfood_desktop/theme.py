@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from PySide6.QtGui import QColor, QPalette
+from PySide6.QtWidgets import QApplication
+
 BRAND = "#0f766e"
 BRAND_DARK = "#0b3b3e"
 BRAND_MID = "#115e59"
@@ -22,6 +25,60 @@ TONE_COLORS: dict[str, tuple[str, str]] = {
     "brand": ("#ccfbf1", "#115e59"),
     "neutral": ("#e2e8f0", "#334155"),
 }
+
+
+def build_palette() -> QPalette:
+    """Paleta clara fija para que el tema no dependa del modo oscuro de Windows.
+
+    Qt usa una paleta oscura cuando Windows está en modo oscuro; si el QSS solo define
+    fondos claros, los textos que no fijan color (por ejemplo las celdas QTableWidget)
+    heredan blanco y quedan invisibles sobre blanco.
+    """
+    palette = QPalette()
+    roles = {
+        QPalette.ColorRole.Window: CREAM,
+        QPalette.ColorRole.WindowText: INK,
+        QPalette.ColorRole.Base: "#ffffff",
+        QPalette.ColorRole.AlternateBase: "#f8fdfc",
+        QPalette.ColorRole.ToolTipBase: BRAND_DARK,
+        QPalette.ColorRole.ToolTipText: "#ffffff",
+        QPalette.ColorRole.Text: INK,
+        QPalette.ColorRole.Button: "#ffffff",
+        QPalette.ColorRole.ButtonText: BRAND_MID,
+        QPalette.ColorRole.BrightText: "#ffffff",
+        QPalette.ColorRole.Light: "#ffffff",
+        QPalette.ColorRole.Midlight: "#e6f7f4",
+        QPalette.ColorRole.Mid: "#cdeee8",
+        QPalette.ColorRole.Dark: "#99d9cf",
+        QPalette.ColorRole.Shadow: BRAND_DARK,
+        QPalette.ColorRole.Highlight: "#99f6e4",
+        QPalette.ColorRole.HighlightedText: BRAND_DARK,
+        QPalette.ColorRole.Link: BRAND,
+        QPalette.ColorRole.LinkVisited: BRAND_MID,
+        QPalette.ColorRole.PlaceholderText: "#7f9a98",
+    }
+    for role, color in roles.items():
+        palette.setColor(role, QColor(color))
+
+    disabled_roles = {
+        QPalette.ColorRole.WindowText: "#7f9a98",
+        QPalette.ColorRole.Text: "#7f9a98",
+        QPalette.ColorRole.ButtonText: "#9ab3b1",
+        QPalette.ColorRole.Base: "#f6fbfa",
+        QPalette.ColorRole.Button: "#f7fbfa",
+        QPalette.ColorRole.Highlight: "#e2e8f0",
+        QPalette.ColorRole.HighlightedText: "#7f9a98",
+    }
+    for role, color in disabled_roles.items():
+        palette.setColor(QPalette.ColorGroup.Disabled, role, QColor(color))
+    return palette
+
+
+def apply_theme(app: QApplication) -> None:
+    """Aplica la paleta clara y la hoja de estilos de PetFood Hub."""
+    app.setPalette(build_palette())
+    app.setStyleSheet(STYLESHEET)
+
 
 STYLESHEET = """
 * {
@@ -49,11 +106,16 @@ QLabel#sidebarLogo {
     font-weight: 900;
 }
 QLabel#sidebarSection {
-    color: #7fbdb6;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    padding: 10px 12px 4px 12px;
+    color: #5f9d96;
+    background: transparent;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding: 12px 14px 4px 14px;
+}
+QFrame#sidebarDivider {
+    background-color: #1b5550;
+    border: none;
 }
 QFrame#sidebar QPushButton {
     background: transparent;
@@ -294,6 +356,7 @@ QComboBox::drop-down {
 QComboBox QAbstractItemView {
     background-color: #ffffff;
     border: 1px solid #cdeee8;
+    color: #0f2e2f;
     selection-background-color: #ccfbf1;
     selection-color: #0f2e2f;
     outline: none;
@@ -320,6 +383,7 @@ QRadioButton {
 }
 QTableWidget {
     background-color: #ffffff;
+    color: #0f2e2f;
     alternate-background-color: #f8fdfc;
     border: none;
     gridline-color: transparent;
@@ -328,6 +392,7 @@ QTableWidget {
     font-size: 12px;
 }
 QTableWidget::item {
+    color: #0f2e2f;
     padding: 6px 8px;
     border-bottom: 1px solid #eef9f7;
 }
@@ -390,6 +455,7 @@ QToolTip {
 }
 QMenu {
     background-color: #ffffff;
+    color: #0f2e2f;
     border: 1px solid #cdeee8;
     padding: 4px;
 }
@@ -404,6 +470,7 @@ QMenu::item:selected {
 QProgressBar {
     border: none;
     background-color: #e6f7f4;
+    color: #0f2e2f;
     border-radius: 5px;
     height: 10px;
     text-align: center;

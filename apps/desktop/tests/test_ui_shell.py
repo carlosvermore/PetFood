@@ -15,7 +15,7 @@ from petfood_desktop.pages.server_page import ServerPage
 from petfood_desktop.server import ApiServer
 from petfood_desktop.setup_wizard import SetupWizard
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog
+from PySide6.QtWidgets import QDialog, QFrame, QLabel, QPushButton
 from ui_helpers import create_order, create_staff, register_customer
 
 # ---------------------------------------------------------------------------
@@ -216,6 +216,29 @@ def test_server_page_error_when_port_busy(qtbot, desktop_settings: Settings):
 # ---------------------------------------------------------------------------
 # Ventana principal
 # ---------------------------------------------------------------------------
+
+
+def test_sidebar_section_captions_look_and_behave_as_non_clickable_labels(
+    qtbot, desktop_settings: Settings, running_server
+):
+    window = MainWindow(desktop_settings, running_server, auto_start=False)
+    qtbot.addWidget(window)
+    try:
+        assert set(window.nav_section_labels) == {"OPERACIÓN", "CATÁLOGO", "ADMINISTRACIÓN"}
+        for caption in window.nav_section_labels.values():
+            assert type(caption) is QLabel
+            assert isinstance(caption, QLabel) and not isinstance(caption, QPushButton)
+            assert caption.objectName() == "sidebarSection"
+            assert caption.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            assert caption.focusPolicy() == Qt.FocusPolicy.NoFocus
+            assert caption.cursor().shape() != Qt.CursorShape.PointingHandCursor
+        dividers = window.findChildren(QFrame, "sidebarDivider")
+        assert len(dividers) == len(window.nav_section_labels) - 1
+        for button in window.nav_buttons.values():
+            assert isinstance(button, QPushButton)
+            assert button.cursor().shape() == Qt.CursorShape.PointingHandCursor
+    finally:
+        window.close()
 
 
 def test_main_window_login_navigation_orders_and_logout(

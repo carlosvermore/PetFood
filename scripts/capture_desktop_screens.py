@@ -26,7 +26,7 @@ from petfood_desktop.bootstrap import create_first_admin, open_session, prepare_
 from petfood_desktop.config import find_available_port  # noqa: E402
 from petfood_desktop.main_window import MainWindow  # noqa: E402
 from petfood_desktop.server import ApiServer, close_logging  # noqa: E402
-from petfood_desktop.theme import STYLESHEET  # noqa: E402
+from petfood_desktop.theme import apply_theme  # noqa: E402
 from PySide6.QtGui import QFont, QFontDatabase  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
@@ -217,7 +217,7 @@ def _load_system_fonts() -> None:
 def main() -> int:
     app = QApplication.instance() or QApplication(sys.argv[:1])
     _load_system_fonts()
-    app.setStyleSheet(STYLESHEET)
+    apply_theme(app)
     font = QFont("Segoe UI", 10)
     app.setFont(font)
 

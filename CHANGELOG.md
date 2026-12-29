@@ -100,6 +100,13 @@ métricas, instaladores y automatización de calidad.
   excepción quedaba silenciada en el slot de Qt. Ahora el servidor usa la configuración de logs
   propia de PetFood, se normalizan los flujos ausentes, los errores de arranque se registran en
   `petfood.log` y en la interfaz, y se añadió una prueba de regresión sin consola.
+- Las tablas del escritorio se veían vacías hasta seleccionar una fila cuando Windows estaba en modo
+  oscuro: las celdas heredaban texto blanco de la paleta del sistema sobre fondos blancos del tema.
+  Ahora la aplicación fija una paleta clara explícita y los colores de texto de tablas, desplegables,
+  menús y barras de progreso; se añadió una prueba de renderizado con paleta oscura simulada.
+- La barra lateral distingue mejor los títulos de sección (`CATÁLOGO`, `ADMINISTRACIÓN`) de los
+  botones de navegación: etiquetas más pequeñas y atenuadas, separadores entre grupos, sin foco ni
+  eventos de ratón, para que no parezcan controles clicables.
 
 ### Seguridad
 
