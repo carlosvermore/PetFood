@@ -125,6 +125,11 @@ def local_url(port: int = DEFAULT_PORT) -> str:
     return f"http://127.0.0.1:{port}"
 
 
+def host_exposes_lan(host: str) -> bool:
+    """True si el host escucha en todas las interfaces y puede recibir tráfico de la LAN."""
+    return host.strip().lower() in {"0.0.0.0", "::", "[::]", "*"}
+
+
 def _usable_ip(value: str) -> bool:
     try:
         address = ipaddress.ip_address(value)

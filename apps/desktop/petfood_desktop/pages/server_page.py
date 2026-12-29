@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import contextlib
+import sys
+import threading
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from petfood_api.config import Settings
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QPixmap, QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
@@ -21,13 +25,16 @@ from PySide6.QtWidgets import (
 
 from .. import widgets
 from ..backups import BackupError, create_backup, describe_backup, list_backups, restore_backup
-from ..config import lan_urls, local_url, qr_png_bytes
+from ..config import host_exposes_lan, lan_urls, local_url, qr_png_bytes
 from ..formatting import format_datetime
+from ..network_status import FirewallStatus, diagnose_lan_access, firewall_rule_command
 from ..server import RING_HANDLER, ApiServer
 from .base import BasePage
 
 
 class ServerPage(BasePage):
+    diagnostics_ready = Signal(object)
+
     def __init__(
         self,
         settings: Settings,
@@ -45,6 +52,10 @@ class ServerPage(BasePage):
         self._lan_urls: list[str] = []
         self._primary_lan: str | None = None
         self._last_running: bool | None = None
+        self._diag_key: tuple[str, int, str] | None = None
+        self._diag_running = False
+        self._diag_status: FirewallStatus | None = None
+        self.diagnostics_ready.connect(self._apply_diagnostics)
 
         self._build_ui()
         self._timer = QTimer(self)
@@ -143,16 +154,26 @@ class ServerPage(BasePage):
         lan_hint.setWordWrap(True)
         lan_card.body.addWidget(lan_hint)
 
+        self.firewall_banner = widgets.Banner()
+        lan_card.body.addWidget(self.firewall_banner)
+
         lan_actions = QHBoxLayout()
         lan_actions.setSpacing(8)
         self.copy_lan_button = widgets.button(
             "Copiar dirección", "primary", on_click=self._copy_primary
         )
         self.refresh_network_button = widgets.button(
-            "Actualizar red", on_click=self._refresh_network
+            "Actualizar red", on_click=lambda: self._refresh_network(force_diagnostics=True)
         )
+        self.copy_firewall_button = widgets.button(
+            "Copiar comando de firewall",
+            "ghost",
+            on_click=self._copy_firewall_command,
+        )
+        self.copy_firewall_button.hide()
         lan_actions.addWidget(self.copy_lan_button)
         lan_actions.addWidget(self.refresh_network_button)
+        lan_actions.addWidget(self.copy_firewall_button)
         lan_actions.addStretch(1)
         lan_card.body.addLayout(lan_actions)
 
@@ -317,7 +338,7 @@ class ServerPage(BasePage):
         self._data_labels["backups"].setText(str(self.settings.backup_dir))
 
     # ------------------------------------------------------------ red local
-    def _refresh_network(self) -> None:
+    def _refresh_network(self, *, force_diagnostics: bool = False) -> None:
         urls = lan_urls(self.settings.port)
         self._lan_urls = urls
         self._primary_lan = urls[0] if urls else None
@@ -364,6 +385,67 @@ class ServerPage(BasePage):
             self.qr_label.setPixmap(QPixmap())
             self.qr_label.setText("Sin red\nlocal")
         self.copy_lan_button.setEnabled(bool(self._primary_lan))
+        self._request_diagnostics(force=force_diagnostics)
+
+    def _request_diagnostics(self, *, force: bool = False) -> None:
+        if not self._primary_lan or not host_exposes_lan(self.settings.host):
+            self._diag_key = None
+            self._diag_running = False
+            self._diag_status = None
+            self._show_firewall_status(None)
+            return
+
+        key = (self._primary_lan, self.settings.port, sys.executable)
+        if not force and key == self._diag_key and (self._diag_running or self._diag_status):
+            return
+
+        lan_ip = urlsplit(self._primary_lan).hostname
+        self._diag_key = key
+        self._diag_running = True
+        self._diag_status = None
+        self._show_firewall_status(None)
+
+        def worker() -> None:
+            try:
+                status = diagnose_lan_access(self.settings.port, lan_ip, sys.executable)
+            except Exception:  # noqa: BLE001 - el diagnóstico nunca debe romper la interfaz
+                status = FirewallStatus(supported=True, error="Diagnóstico de red fallido.")
+            with contextlib.suppress(RuntimeError):  # la página pudo ser destruida
+                self.diagnostics_ready.emit((key, status))
+
+        threading.Thread(target=worker, name="petfood-lan-check", daemon=True).start()
+
+    def _apply_diagnostics(self, payload: object) -> None:
+        key, status = payload  # type: ignore[misc]
+        if key != self._diag_key:
+            return
+        self._diag_running = False
+        self._diag_status = status
+        self._show_firewall_status(status)
+
+    def _show_firewall_status(self, status: FirewallStatus | None) -> None:
+        message = status.warning_message(self.settings.port) if status is not None else None
+        if message:
+            self.firewall_banner.show_message(message, "warning")
+            self.copy_firewall_button.show()
+        else:
+            self.firewall_banner.clear()
+            self.copy_firewall_button.hide()
+
+    def _copy_firewall_command(self) -> None:
+        status = self._diag_status
+        command = (
+            status.remediation_command(self.settings.port)
+            if status is not None
+            else firewall_rule_command(self.settings.port)
+        )
+        clipboard = QApplication.clipboard()
+        if clipboard is not None:
+            clipboard.setText(command)
+        self.lan_feedback.setText(
+            "Comando de firewall copiado. Ejecútalo en PowerShell como administrador y pulsa "
+            "«Actualizar red»."
+        )
 
     def _copy_url(self, url: str) -> None:
         clipboard = QApplication.clipboard()

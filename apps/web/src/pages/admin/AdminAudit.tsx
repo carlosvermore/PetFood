@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, ScrollText } from "lucide-react";
 import { AdminPageHeader, AdminSection, InlineLoader, TableWrap } from "../../components/admin";
 import { EmptyState, ErrorState } from "../../components/ui";
+import { useStore } from "../../context/StoreContext";
 import { api, errorMessage } from "../../lib/api";
+import {
+  auditActionLabel,
+  auditEntityLabel,
+  formatAuditDetail,
+} from "../../lib/audit";
 import { formatDate } from "../../lib/format";
 import type { AuditLog } from "../../types";
 
@@ -35,9 +41,16 @@ const ACTION_TONES: Record<string, string> = {
   "user.updated": "bg-sun-100 text-sun-600",
   "auth.login": "bg-slate-100 text-slate-700",
   "auth.registered": "bg-slate-100 text-slate-700",
+  "auth.profile_updated": "bg-slate-100 text-slate-700",
+  "auth.password_changed": "bg-slate-100 text-slate-700",
+  "address.created": "bg-emerald-100 text-emerald-800",
+  "address.updated": "bg-sun-100 text-sun-600",
+  "address.deleted": "bg-rose-100 text-rose-700",
+  "demo.seeded": "bg-sky-100 text-sky-800",
 };
 
 export function AdminAudit() {
+  const { settings } = useStore();
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +117,8 @@ export function AdminAudit() {
           </select>
         </div>
         <p className="ml-auto max-w-md text-xs text-ink-soft">
-          Cada registro incluye el actor, la acción, la entidad afectada, su identificador y el detalle en formato JSON.
+          Cada registro incluye el actor, la acción, la entidad afectada, su identificador y el
+          detalle de la acción. El JSON original aparece al pasar el cursor sobre el detalle.
         </p>
       </div>
 
@@ -133,34 +147,46 @@ export function AdminAudit() {
               </tr>
             </thead>
             <tbody className={`divide-y divide-brand-50 ${loading ? "opacity-60" : ""}`}>
-              {logs.map((log) => (
-                <tr key={log.id} className="align-top hover:bg-brand-50/40">
-                  <td className="table-td text-xs whitespace-nowrap text-ink-soft">
-                    {formatDate(log.created_at)}
-                  </td>
-                  <td className="table-td text-xs">
-                    <span className="font-semibold text-ink">{log.actor_email ?? "Sistema"}</span>
-                  </td>
-                  <td className="table-td">
-                    <span className={`pill font-mono text-[11px] ${ACTION_TONES[log.action] ?? "bg-brand-50 text-brand-800"}`}>
-                      {log.action}
-                    </span>
-                  </td>
-                  <td className="table-td text-xs">
-                    <span className="font-semibold text-ink">{log.entity}</span>
-                    {log.entity_id ? <span className="text-ink-soft"> #{log.entity_id}</span> : null}
-                  </td>
-                  <td className="table-td max-w-80">
-                    {log.detail ? (
-                      <code className="block truncate rounded-lg bg-brand-50/70 px-2 py-1 text-[11px] text-ink-soft" title={JSON.stringify(log.detail)}>
-                        {JSON.stringify(log.detail)}
-                      </code>
-                    ) : (
-                      <span className="text-xs text-ink-soft">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {logs.map((log) => {
+                const hasDetail = log.detail != null && Object.keys(log.detail).length > 0;
+                const rawDetail = hasDetail ? JSON.stringify(log.detail) : null;
+                return (
+                  <tr key={log.id} className="align-top hover:bg-brand-50/40">
+                    <td className="table-td text-xs whitespace-nowrap text-ink-soft">
+                      {formatDate(log.created_at)}
+                    </td>
+                    <td className="table-td text-xs">
+                      <span className="font-semibold text-ink">{log.actor_email ?? "Sistema"}</span>
+                    </td>
+                    <td className="table-td">
+                      <span
+                        className={`pill text-[11px] ${ACTION_TONES[log.action] ?? "bg-brand-50 text-brand-800"}`}
+                        title={log.action}
+                      >
+                        {auditActionLabel(log.action)}
+                      </span>
+                    </td>
+                    <td className="table-td text-xs">
+                      <span className="font-semibold text-ink" title={log.entity}>
+                        {auditEntityLabel(log.entity)}
+                      </span>
+                      {log.entity_id ? <span className="text-ink-soft"> #{log.entity_id}</span> : null}
+                    </td>
+                    <td className="table-td max-w-80">
+                      {rawDetail ? (
+                        <span
+                          className="block text-xs text-ink-soft line-clamp-2"
+                          title={rawDetail}
+                        >
+                          {formatAuditDetail(log.action, log.detail, settings)}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-ink-soft">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </TableWrap>
         )}

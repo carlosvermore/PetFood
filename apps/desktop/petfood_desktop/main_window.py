@@ -259,7 +259,7 @@ class MainWindow(QMainWindow):
         self.reports_page = ReportsPage(self.api)
         self.settings_page = SettingsPage(self.api, self.currency)
         self.settings_page.settings_saved.connect(self._handle_settings_saved)
-        self.audit_page = AuditPage(self.api)
+        self.audit_page = AuditPage(self.api, self.currency)
 
         self.pages.update(
             {

@@ -9,7 +9,13 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QWidget
 
 from .. import widgets
 from ..api_client import ApiClientError, DesktopApi
-from ..formatting import format_datetime
+from ..formatting import (
+    CurrencyFormatter,
+    audit_action_label,
+    audit_entity_label,
+    format_audit_detail,
+    format_datetime,
+)
 from .base import BasePage
 
 ENTITY_OPTIONS = [
@@ -41,13 +47,27 @@ ACTION_TONES = {
     "user.updated": "warning",
     "auth.login": "neutral",
     "auth.registered": "neutral",
+    "auth.profile_updated": "neutral",
+    "auth.password_changed": "neutral",
+    "address.created": "success",
+    "address.updated": "warning",
+    "address.deleted": "danger",
+    "demo.seeded": "brand",
 }
 
 
 class AuditPage(BasePage):
-    def __init__(self, api: DesktopApi, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        api: DesktopApi,
+        currency: CurrencyFormatter | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.api = api
+        self.currency = currency if currency is not None else CurrencyFormatter()
+        if currency is None:
+            self.currency.load(api)
         self.logs: list[dict[str, Any]] = []
         self._build_ui()
 
@@ -120,23 +140,37 @@ class AuditPage(BasePage):
             entity_name = str(log.get("entity", ""))
             entity_id = log.get("entity_id")
             detail = log.get("detail")
-            detail_text = "—"
-            if detail:
-                try:
-                    detail_text = json.dumps(detail, ensure_ascii=False, sort_keys=True)
-                except (TypeError, ValueError):
-                    detail_text = str(detail)
-                if len(detail_text) > 90:
-                    detail_text = detail_text[:87] + "…"
+            detail_data = detail if isinstance(detail, dict) else {}
+            detail_text = format_audit_detail(action, detail_data, self.currency)
+            entity_text = audit_entity_label(entity_name)
+            if entity_id:
+                entity_text = f"{entity_text} #{entity_id}"
             rows.append(
                 [
                     format_datetime(log.get("created_at")),
                     log.get("actor_email") or "Sistema",
-                    widgets.BadgeSpec(action, ACTION_TONES.get(action, "brand")),
-                    f"{entity_name} #{entity_id}" if entity_id else entity_name,
+                    widgets.BadgeSpec(
+                        audit_action_label(action), ACTION_TONES.get(action, "brand")
+                    ),
+                    entity_text,
                     detail_text,
                 ]
             )
         self.table.set_rows(rows, data=self.logs)
+        self._apply_tooltips()
         count = len(self.logs)
         self.count_label.setText(f"{count} {'evento' if count == 1 else 'eventos'}")
+
+    def _apply_tooltips(self) -> None:
+        """Conserva el código original y el JSON completo al pasar el cursor."""
+        for row, log in enumerate(self.logs):
+            action_item = self.table.item(row, 2)
+            if action_item is not None:
+                action_item.setToolTip(str(log.get("action", "")))
+            entity_item = self.table.item(row, 3)
+            if entity_item is not None:
+                entity_item.setToolTip(str(log.get("entity", "")))
+            detail = log.get("detail")
+            detail_item = self.table.item(row, 4)
+            if detail_item is not None and isinstance(detail, dict) and detail:
+                detail_item.setToolTip(json.dumps(detail, ensure_ascii=False, sort_keys=True))

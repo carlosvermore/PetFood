@@ -23,6 +23,7 @@ from petfood_desktop.pages.settings_page import SettingsPage
 from petfood_desktop.pages.users_page import UserDialog, UsersPage
 from PIL import Image
 from PySide6.QtCore import QDate
+from PySide6.QtWidgets import QLabel
 from ui_helpers import api_url, create_order, create_staff, register_customer
 
 
@@ -666,11 +667,25 @@ def test_reports_and_audit_pages(qtbot, running_server, desktop_api, monkeypatch
     actions = {audit.logs[i].get("action") for i in range(len(audit.logs))}
     assert "order.created" in actions
     assert "auth.login" in actions
+    created_index = next(
+        i for i, log in enumerate(audit.logs) if log.get("action") == "order.created"
+    )
+    created_detail = audit.table.item(created_index, 4).text()
+    assert order["code"] in created_detail
+    assert "Total" in created_detail
+    created_badge = audit.table.cellWidget(created_index, 2)
+    assert created_badge is not None
+    badge_label = created_badge.findChild(QLabel)
+    assert badge_label is not None and badge_label.text() == "Pedido creado"
+    action_item = audit.table.item(created_index, 2)
+    assert action_item is not None and action_item.toolTip() == "order.created"
+    detail_item = audit.table.item(created_index, 4)
+    assert detail_item is not None and '"total_cents"' in detail_item.toolTip()
 
     audit.entity_combo.setCurrentIndex(audit.entity_combo.findData("order"))
     assert audit.table.rowCount() > 0
     for row in range(audit.table.rowCount()):
-        assert audit.table.item(row, 3).text().startswith("order")
+        assert audit.table.item(row, 3).text().startswith("Pedido")
     audit.entity_combo.setCurrentIndex(0)
     audit.limit_combo.setCurrentIndex(0)
     assert audit.table.rowCount() > 0

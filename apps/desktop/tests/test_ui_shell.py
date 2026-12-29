@@ -15,7 +15,7 @@ from petfood_desktop.pages.server_page import ServerPage
 from petfood_desktop.server import ApiServer
 from petfood_desktop.setup_wizard import SetupWizard
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QFrame, QLabel, QPushButton
+from PySide6.QtWidgets import QApplication, QDialog, QFrame, QLabel, QPushButton
 from ui_helpers import create_order, create_staff, register_customer
 
 # ---------------------------------------------------------------------------
@@ -210,6 +210,67 @@ def test_server_page_error_when_port_busy(qtbot, desktop_settings: Settings):
         assert page.status_badge.text() == "Detenido"
     finally:
         blocker.close()
+        server.stop()
+
+
+def test_server_page_warns_when_firewall_blocks_lan(qtbot, desktop_settings: Settings, monkeypatch):
+    from petfood_desktop import network_status
+    from petfood_desktop.pages import server_page as server_page_module
+
+    settings = desktop_settings.model_copy(update={"host": "0.0.0.0"})
+    holder = {
+        "status": network_status.FirewallStatus(
+            supported=True,
+            interface_alias="Wi-Fi",
+            profile_name="VERGARA-5G",
+            network_category="Public",
+            firewall_enabled=True,
+            rule_allows=False,
+            executable=r"C:\PetFoodHub\PetFoodHub.exe",
+        )
+    }
+    monkeypatch.setattr(
+        server_page_module,
+        "lan_urls",
+        lambda port: [f"http://192.168.1.61:{port}"],
+    )
+    monkeypatch.setattr(
+        server_page_module,
+        "diagnose_lan_access",
+        lambda *args, **kwargs: holder["status"],
+    )
+
+    server = ApiServer(settings)
+    page = ServerPage(settings, server)
+    qtbot.addWidget(page)
+    page.show()
+    try:
+        qtbot.waitUntil(lambda: page._diag_status is not None, timeout=5000)
+        assert not page.firewall_banner.isHidden()
+        assert "Pública" in page.firewall_banner.text()
+        assert f"TCP {settings.port}" in page.firewall_banner.text()
+        assert not page.copy_firewall_button.isHidden()
+
+        page._copy_firewall_command()
+        assert "Comando de firewall copiado" in page.lan_feedback.text()
+        clipboard = QApplication.clipboard()
+        assert clipboard is not None
+        assert f"LocalPort {settings.port}" in clipboard.text()
+
+        holder["status"] = network_status.FirewallStatus(
+            supported=True,
+            profile_name="VERGARA-5G",
+            network_category="Public",
+            firewall_enabled=True,
+            rule_allows=True,
+        )
+        page._refresh_network(force_diagnostics=True)
+        qtbot.waitUntil(
+            lambda: page._diag_status is not None and page.firewall_banner.isHidden(),
+            timeout=5000,
+        )
+        assert page.copy_firewall_button.isHidden()
+    finally:
         server.stop()
 
 

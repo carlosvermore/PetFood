@@ -11,8 +11,12 @@ from pathlib import Path
 from petfood_desktop import config
 from petfood_desktop.app import ensure_standard_streams
 from petfood_desktop.formatting import (
+    CurrencyFormatter,
     admin_next_statuses,
+    audit_action_label,
+    audit_entity_label,
     cents_to_input,
+    format_audit_detail,
     format_datetime,
     format_money,
     parse_money_to_cents,
@@ -104,6 +108,11 @@ def test_lan_url_helpers_and_ip_filtering():
     for ip in addresses:
         assert config._usable_ip(ip)
 
+    assert config.host_exposes_lan("0.0.0.0") is True
+    assert config.host_exposes_lan("::") is True
+    assert config.host_exposes_lan("127.0.0.1") is False
+    assert config.host_exposes_lan("192.168.1.61") is False
+
 
 def test_qr_generation_returns_png():
     data = config.qr_png_bytes("http://192.168.1.30:8000")
@@ -143,6 +152,84 @@ def test_datetime_formatting_is_tolerant():
     assert len(formatted) == 16
     assert formatted[2] == "/" and formatted[5] == "/"
     assert len(format_datetime("2026-03-15T15:30:00Z", with_time=False)) == 10
+
+
+def test_audit_labels_and_detail_formatting():
+    currency = CurrencyFormatter()
+    assert audit_action_label("order.created") == "Pedido creado"
+    assert audit_action_label("auth.login") == "Inicio de sesión"
+    assert audit_action_label("custom.action") == "custom.action"
+    assert audit_entity_label("order") == "Pedido"
+    assert audit_entity_label("store_config") == "Configuración"
+    assert audit_entity_label("system") == "Sistema"
+    assert audit_entity_label("custom") == "custom"
+
+    assert format_audit_detail("auth.login", {}, currency) == "—"
+    assert format_audit_detail("auth.login", None, currency) == "—"
+    assert (
+        format_audit_detail(
+            "order.created", {"code": "PF-2026-000012", "total_cents": 42800}, currency
+        )
+        == "Pedido PF-2026-000012 · Total $ 42.800"
+    )
+    assert (
+        format_audit_detail(
+            "order.status_changed",
+            {"code": "PF-2026-000010", "from": "CONFIRMED", "to": "CANCELLED"},
+            currency,
+        )
+        == "Pedido PF-2026-000010 · Confirmado → Cancelado"
+    )
+    assert (
+        format_audit_detail("order.cancelled_by_customer", {"code": "PF-2026-000011"}, currency)
+        == "Pedido PF-2026-000011"
+    )
+    assert (
+        format_audit_detail(
+            "inventory.adjusted", {"delta": -2, "stock_after": 40, "note": "Merma"}, currency
+        )
+        == "-2 unidades · Stock final: 40 · Nota: Merma"
+    )
+    assert (
+        format_audit_detail(
+            "product.created",
+            {"name": "Alimento premium", "price_cents": 89900, "stock": 24},
+            currency,
+        )
+        == "Alimento premium · Precio $ 89.900 · Stock: 24"
+    )
+    assert (
+        format_audit_detail("product.deactivated", {"reason": "referenced_by_orders"}, currency)
+        == "Motivo: Referenciado por pedidos"
+    )
+    assert (
+        format_audit_detail(
+            "product.updated", {"fields": ["price_cents", "is_active"]}, currency
+        )
+        == "Campos: precio, activo"
+    )
+    assert (
+        format_audit_detail(
+            "user.created", {"email": "staff@petfood.com", "role": "STAFF"}, currency
+        )
+        == "staff@petfood.com · Rol: Empleado"
+    )
+    assert (
+        format_audit_detail("demo.seeded", {"customers": 3, "staff": 1, "orders": 11}, currency)
+        == "3 clientes · 1 empleado · 11 pedidos"
+    )
+    assert (
+        format_audit_detail(
+            "auth.registered", {"email": "ana@petfood.com", "demo": True}, currency
+        )
+        == "ana@petfood.com · Cuenta demo"
+    )
+    assert (
+        format_audit_detail(
+            "custom.action", {"total_cents": 42800, "note": "Hola", "is_active": False}, currency
+        )
+        == "total: $ 42.800 · nota: Hola · activo: No"
+    )
 
 
 def test_status_transition_rules():

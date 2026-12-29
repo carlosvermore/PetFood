@@ -25,11 +25,22 @@ Todos los artefactos fueron generados el **2026-12-29** a partir del código de 
   Windows muestra una advertencia, elegir «Más información → Ejecutar de todas formas».
 - **Android:** teléfono o tableta con Android 8.0 o superior conectado a la misma red Wi-Fi que el
   PC anfitrión.
-- Firewall de Windows: permitir el tráfico entrante TCP en redes **privadas** para el puerto del
-  servidor. Ejemplo (PowerShell como administrador):
+- Firewall de Windows: permitir el tráfico entrante TCP para el puerto del servidor en el perfil
+  de red activo. Windows suele clasificar la Wi-Fi como **Pública** y las reglas existentes para
+  `python.exe` no cubren al ejecutable `PetFoodHub.exe`. Desde PowerShell **como administrador**
+  ejecuta el script del repositorio (detecta el puerto en `desktop.json` y crea la regla para
+  todos los perfiles, limitada al puerto TCP):
   ```powershell
-  New-NetFirewallRule -DisplayName "PetFood API LAN" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private
+  powershell -ExecutionPolicy Bypass -File scripts\configurar_firewall.ps1
   ```
+  O crea la regla manualmente:
+  ```powershell
+  New-NetFirewallRule -DisplayName "PetFood API LAN" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Any
+  ```
+  Si prefieres limitar la regla a redes privadas, cambia la Wi-Fi a red privada con
+  `Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private` y usa
+  `-Profile Private`. La sección **Servidor** de PetFood Hub avisa si detecta la red en perfil
+  Público sin una regla de entrada y permite copiar el comando.
 
 ## 2. Instalación en Windows
 
@@ -73,7 +84,8 @@ base y vuelve a iniciar el servidor; por seguridad exige iniciar sesión nuevame
 3. Abrir **PetFood**, escribir la URL LAN que muestra el escritorio (por ejemplo
    `http://192.168.1.20:8000`) y pulsar «Conectar con mi tienda».
 4. Si no conecta: confirmar que el celular y el PC están en la misma red (no en red de invitados),
-   que el servidor está en ejecución y que el firewall permite el puerto en red privada.
+   que el servidor está en ejecución y que el firewall permite el puerto en el perfil de red activo
+   (Público o Privado).
 
 > La app usa HTTP local (sin TLS) en la LAN. No se solicitan datos de tarjetas ni se realizan
 > cobros en línea: los pagos son en efectivo o transferencia verificada por la tienda.
@@ -136,7 +148,7 @@ Guías por componente: [API](../apps/api/README.md) · [Escritorio](../apps/desk
 
 | Síntoma | Causa probable | Acción |
 |---|---|---|
-| La web no abre desde otro dispositivo | Firewall de Windows o red de invitados | Crear la regla de firewall y usar la misma red privada. |
+| La web no abre desde otro dispositivo | Firewall de Windows (Wi-Fi en perfil Público sin regla para `PetFoodHub.exe`) o red de invitados | Ejecutar `scripts\configurar_firewall.ps1` como administrador o crear la regla TCP del puerto con `-Profile Any`; usar la misma red sin aislamiento. |
 | La app Android no conecta | URL incorrecta o servidor detenido | Verificar la URL en la sección Servidor; probar `http://IP:PUERTO/api/v1/health` en el navegador del teléfono. |
 | «El puerto 8000 ya está en uso» | Otro programa usa el puerto | PetFood Hub elige otro puerto libre al arrancar; revisar la URL mostrada en Servidor. |
 | SmartScreen bloquea el instalador | Instalador sin firma comercial | «Más información → Ejecutar de todas formas». |

@@ -3,6 +3,23 @@
 Todas las fechas están en formato ISO 8601 (UTC). El proyecto sigue una adaptación de
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y Versionado Semántico.
 
+## [Sin publicar]
+
+### Añadido
+
+- Script `scripts/configurar_firewall.ps1`: detecta el puerto en `desktop.json`, muestra los
+  perfiles de red activos y crea (o reemplaza) la regla de entrada TCP de PetFood Hub para todos
+  los perfiles, o para `PetFoodHub.exe` si se indica `-ProgramPath`.
+- Diagnóstico de acceso LAN en la página **Servidor** de PetFood Hub: avisa si la red está en
+  perfil Público o si no existe una regla de entrada para el ejecutable/puerto, y permite copiar
+  el comando de firewall al portapapeles.
+
+### Corregido
+
+- Documentación de firewall en README, `release/README.md` y guías de escritorio/móvil: contempla
+  redes Wi-Fi clasificadas como Públicas y aclara que las reglas de `python.exe` no cubren al
+  ejecutable empaquetado `PetFoodHub.exe`.
+
 ## [1.0.0] - 2026-12-28
 
 Primera versión entregable del sistema **PetFood** para la asignatura de Calidad de Software.

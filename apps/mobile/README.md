@@ -71,6 +71,7 @@ cd apps\mobile
 - La app usa **HTTP local sin TLS** dentro de la LAN (configuración `network_security_config.xml` que
   permite tráfico sin cifrar solo para este escenario académico).
 - Si no conecta: confirma que el servidor está en ejecución, que el puerto es el correcto, que el
-  firewall de Windows permite el puerto en red privada y que la Wi-Fi no tiene aislamiento de
-  clientes (AP isolation). Prueba `http://<IP-LAN>:8000/api/v1/health` en el navegador del teléfono.
+  firewall de Windows permite el puerto en el perfil de red activo (Público o Privado) y que la
+  Wi-Fi no tiene aislamiento de clientes (AP isolation). Prueba
+  `http://<IP-LAN>:8000/api/v1/health` en el navegador del teléfono.
 - Guía de red y firewall en el [README raíz](../../README.md#conectar-dispositivos-en-la-misma-wi-fi).
