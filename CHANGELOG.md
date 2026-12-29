@@ -8,11 +8,18 @@ Todas las fechas están en formato ISO 8601 (UTC). El proyecto sigue una adaptac
 ### Añadido
 
 - Script `scripts/configurar_firewall.ps1`: detecta el puerto en `desktop.json`, muestra los
-  perfiles de red activos y crea (o reemplaza) la regla de entrada TCP de PetFood Hub para todos
-  los perfiles, o para `PetFoodHub.exe` si se indica `-ProgramPath`.
+  perfiles de red activos, intenta activar `AllowLocalFirewallRules` y, si el perfil sigue
+  ignorando las reglas locales, cambia la red activa a perfil Privado; crea (o reemplaza) la regla
+  de entrada TCP de PetFood Hub para todos los perfiles, o asociada a `PetFoodHub.exe` con
+  `-ProgramPath`, y admite salida JSON para ejecuciones elevadas.
+- Configuración automática antes de iniciar el servidor: el instalador (ahora con permisos de
+  administrador en `C:\Program Files\PetFoodHub`) ejecuta el script durante la instalación y el
+  ejecutable portable lo ejecuta en el primer arranque con UAC si hace falta; ambos verifican el
+  resultado antes de arrancar el servidor.
 - Diagnóstico de acceso LAN en la página **Servidor** de PetFood Hub: avisa si la red está en
-  perfil Público o si no existe una regla de entrada para el ejecutable/puerto, y permite copiar
-  el comando de firewall al portapapeles.
+  perfil Público, si Windows ignora las reglas locales (`AllowLocalFirewallRules=False`) o si no
+  existe una regla de entrada para el ejecutable/puerto, y permite copiar el comando de firewall
+  o de corrección al portapapeles.
 
 ### Corregido
 

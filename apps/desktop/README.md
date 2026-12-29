@@ -43,8 +43,8 @@ Los artefactos ya construidos están en `release/`:
 
 | Archivo | Uso |
 |---|---|
-| `PetFoodHub-Setup-1.0.0-windows-x64.exe` | Instalador Windows x64 (por usuario, sin permisos de administrador) |
-| `PetFoodHub-1.0.0-windows-x64-portable.zip` | Versión portable: descomprimir y ejecutar `PetFoodHub\PetFoodHub.exe` |
+| `PetFoodHub-Setup-1.0.0-windows-x64.exe` | Instalador Windows x64 (requiere administrador, instala en `C:\Program Files\PetFoodHub` y configura firewall/red) |
+| `PetFoodHub-1.0.0-windows-x64-portable.zip` | Versión portable: descomprimir y ejecutar `PetFoodHub\PetFoodHub.exe` (configura firewall/red con UAC en el primer arranque) |
 | `SHA256SUMS.txt` | Hashes SHA-256 de los artefactos |
 
 Pasos para el usuario final en el [README raíz](../../README.md#puesta-en-marcha) y en
@@ -84,6 +84,9 @@ Pasos para el usuario final en el [README raíz](../../README.md#puesta-en-march
 - `petfood_desktop/config.py`: carpeta de datos, preferencias, puertos y URL/QR de red local.
 - `petfood_desktop/network_status.py`: diagnóstico del perfil de red y de las reglas de entrada
   del Firewall de Windows para la sección **Servidor**.
+- `petfood_desktop/firewall_setup.py`: configuración automática de firewall/red antes de iniciar
+  el servidor en el ejecutable empaquetado (lanza `scripts/configurar_firewall.ps1` elevado con
+  UAC solo cuando hace falta).
 - `petfood_desktop/server.py`: servidor uvicorn embebido.
 - `petfood_desktop/bootstrap.py`: creación del administrador y estado inicial.
 - `petfood_desktop/setup_wizard.py`: asistente de primera ejecución.
@@ -132,6 +135,6 @@ powershell -ExecutionPolicy Bypass -File scripts\build_desktop.ps1
 | Síntoma | Causa | Solución |
 |---|---|---|
 | El servidor inicia en otro puerto | El 8000 estaba ocupado | Revisa la URL mostrada en la sección **Servidor**; usa ese puerto en firewall y Android. |
-| La web no abre desde otro dispositivo | Firewall (Wi-Fi en perfil Público sin regla para `PetFoodHub.exe`) o red de invitados | Ejecuta `scripts\configurar_firewall.ps1` como administrador o crea la regla TCP del puerto con `-Profile Any`; revisa el aviso de la sección **Servidor** y usa la misma Wi-Fi. |
+| La web no abre desde otro dispositivo | Firewall (Wi-Fi en perfil Público sin regla para `PetFoodHub.exe`, o `AllowLocalFirewallRules=False` que ignora reglas locales) o red de invitados | Ejecuta `scripts\configurar_firewall.ps1` como administrador (crea la regla y cambia la red activa a Privada si hace falta) o aplica `Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private`; revisa el aviso de la sección **Servidor** y usa la misma Wi-Fi. |
 | No aparecen los datos demo | La base ya tenía datos o se desmarcó la casilla | Los datos demo solo se siembran en bases vacías; usa otra carpeta con `--data-dir`. |
 | No puedes entrar como administrador | El escritorio no crea `admin@petfood.com` | Usa la cuenta creada en el asistente; `admin@petfood.com` es solo de la API en desarrollo. |

@@ -154,3 +154,50 @@ def test_warning_message_depends_on_rule_profile_and_firewall_state():
     assert private_message is not None
     assert "Privada" not in private_message
     assert "Casa" in private_message
+
+
+def test_local_rules_disabled_profile_reports_remediation():
+    ignored = FirewallStatus(
+        supported=True,
+        interface_alias="Wi-Fi",
+        profile_name="VERGARA-5G",
+        network_category="Public",
+        firewall_enabled=True,
+        local_rules_allowed=False,
+        rule_allows=False,
+    )
+    message = ignored.warning_message(8000)
+    assert message is not None
+    assert "no aplica reglas locales" in message
+    assert "márcala como Privada" in message
+    assert ignored.remediation_command(8000) == (
+        'Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private'
+    )
+
+    private_ignored = FirewallStatus(
+        supported=True,
+        interface_alias="Ethernet",
+        profile_name="Casa",
+        network_category="Private",
+        firewall_enabled=True,
+        local_rules_allowed=False,
+        rule_allows=False,
+    )
+    assert private_ignored.remediation_command(8000) == (
+        "Set-NetFirewallProfile -Profile Private -AllowLocalFirewallRules True"
+    )
+
+    allowed = FirewallStatus(
+        supported=True,
+        network_category="Public",
+        firewall_enabled=True,
+        local_rules_allowed=True,
+        rule_allows=False,
+    )
+    assert allowed.remediation_command(8000) == network_status.firewall_rule_command(8000)
+    assert "reglas locales" not in (allowed.warning_message(8000) or "")
+
+    assert network_status._as_bool(True) is True
+    assert network_status._as_bool("false") is False
+    assert network_status._as_bool("yes") is True
+    assert network_status._as_bool(None) is None

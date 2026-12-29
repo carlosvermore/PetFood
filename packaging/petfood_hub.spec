@@ -12,6 +12,7 @@ datas = [
     (str(API_PACKAGE / "migrations"), "petfood_api/migrations"),
     (str(API_PACKAGE / "assets"), "petfood_api/assets"),
     (str(API_PACKAGE / "static" / "web"), "petfood_api/static/web"),
+    (str(ROOT / "scripts" / "configurar_firewall.ps1"), "scripts"),
 ]
 
 hiddenimports = (

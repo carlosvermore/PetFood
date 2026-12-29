@@ -42,9 +42,13 @@ try {
     if ($conn) {
         $result.profile = [string]$conn.Name
         $result.category = [string]$conn.NetworkCategory
-        $profileKey = if ($result.category -eq 'DomainAuthenticated') { 'Domain' } else { $result.category }
-        $fw = Get-NetFirewallProfile -PolicyStore ActiveStore -Profile $profileKey -ErrorAction SilentlyContinue |
-            Select-Object -First 1
+        $profileKey = if ($result.category -eq 'DomainAuthenticated') {
+            'Domain'
+        } else {
+            $result.category
+        }
+        $fw = Get-NetFirewallProfile -PolicyStore ActiveStore -Profile $profileKey `
+            -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($fw) {
             $result.firewallEnabled = [bool]$fw.Enabled
             $result.allowLocalRules = [bool]$fw.AllowLocalFirewallRules
@@ -97,6 +101,11 @@ class FirewallStatus:
     def remediation_command(self, port: int) -> str:
         """Comando de PowerShell que corrige la causa detectada."""
         if self.local_rules_allowed is False:
+            if self.network_category == "Public" and self.interface_alias:
+                alias = self.interface_alias.replace('"', '`"')
+                return (
+                    f'Set-NetConnectionProfile -InterfaceAlias "{alias}" -NetworkCategory Private'
+                )
             return (
                 f"Set-NetFirewallProfile -Profile {self._profile_token} "
                 "-AllowLocalFirewallRules True"
@@ -114,12 +123,16 @@ class FirewallStatus:
                 "Private": "Privado",
                 "Domain": "Dominio",
             }.get(self._profile_token, self._profile_token)
+            action = (
+                "márcala como Privada con el comando copiado"
+                if self.network_category == "Public" and self.interface_alias
+                else "activa las reglas locales con el comando copiado"
+            )
             return (
                 "Windows Firewall está bloqueando el acceso desde el celular: "
                 f"la red «{network}» usa el perfil {profile_label} y Windows no aplica reglas "
-                f"locales de firewall en ese perfil. Pulsa «Copiar comando de firewall» y "
-                f"ejecútalo en PowerShell como administrador "
-                f"({self.remediation_command(port)}), o cambia la red a Privada y pulsa "
+                f"locales de firewall en ese perfil. Pulsa «Copiar comando de firewall», "
+                f"ejecútalo en PowerShell como administrador y {action}; después pulsa "
                 "«Actualizar red»."
             )
         if self.network_category == "Public":
@@ -215,8 +228,9 @@ def _as_bool(value: Any) -> bool | None:
     return None
 
 
-def _query_network_profile(lan_ip: str, *, timeout: float) -> dict[str, Any] | None:
-    powershell = (
+def powershell_executable() -> str | None:
+    """Ruta a Windows PowerShell, con respaldo en la ubicación estándar de Windows."""
+    candidate = (
         shutil.which("powershell")
         or shutil.which("powershell.exe")
         or os.path.join(
@@ -227,7 +241,14 @@ def _query_network_profile(lan_ip: str, *, timeout: float) -> dict[str, Any] | N
             "powershell.exe",
         )
     )
-    if not os.path.exists(powershell) and not shutil.which(powershell):
+    if os.path.exists(candidate) or shutil.which(candidate):
+        return candidate
+    return None
+
+
+def _query_network_profile(lan_ip: str, *, timeout: float) -> dict[str, Any] | None:
+    powershell = powershell_executable()
+    if not powershell:
         return None
     env = os.environ.copy()
     env["PETFOOD_LAN_IP"] = lan_ip

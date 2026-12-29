@@ -44,9 +44,9 @@ superior** conectado a la misma red Wi-Fi.
 
 #### 1. Instalar PetFood Hub en Windows
 
-1. Descarga el instalador `release\PetFoodHub-Setup-1.0.0-windows-x64.exe` y ejecútalo. La
-   instalación es por usuario (carpeta `%LOCALAPPDATA%\Programs\PetFoodHub`), no pide permisos de
-   administrador y crea accesos directos en el menú Inicio.
+1. Descarga el instalador `release\PetFoodHub-Setup-1.0.0-windows-x64.exe` y ejecútalo. Requiere
+   permisos de administrador (UAC), instala en `C:\Program Files\PetFoodHub`, configura
+   automáticamente el firewall/red local y crea accesos directos en el menú Inicio.
 2. Si Windows SmartScreen advierte que el editor es desconocido (el instalador no está firmado con
    un certificado comercial), elige **«Más información → Ejecutar de todas formas»**.
 3. Al terminar, abre **PetFood Hub** desde el menú Inicio o el acceso directo del escritorio.
@@ -54,7 +54,8 @@ superior** conectado a la misma red Wi-Fi.
 > **Alternativa portable:** ejecuta directamente `release\PetFoodHub\PetFoodHub.exe` (ya está
 > descomprimido en `release\`) o descomprime `release\PetFoodHub-1.0.0-windows-x64-portable.zip` y
 > ejecuta `PetFoodHub\PetFoodHub.exe`. No instala nada; los datos se guardan igualmente en
-> `%LOCALAPPDATA%\PetFood`.
+> `%LOCALAPPDATA%\PetFood`. Antes de arrancar el servidor, la app comprueba el firewall/red local y,
+> si hace falta, pide permisos de administrador (UAC) una sola vez para configurarlo.
 
 #### 2. Primer inicio: asistente de la tienda
 
@@ -64,8 +65,10 @@ administrador:
 1. Escribe el **nombre de la tienda**, tu **nombre**, **correo** y **contraseña** de administrador.
 2. Deja marcada **«Incluir datos de demostración»** (opción recomendada para ver el sistema con
    información de inmediato) o desmárcala para iniciar una tienda vacía.
-3. Pulsa **«Crear tienda y continuar»**. El servidor se inicia automáticamente en el puerto
-   **8000**; si ese puerto está ocupado, elige el siguiente libre y lo guarda en `desktop.json`.
+3. Pulsa **«Crear tienda y continuar»**. Antes de arrancar, PetFood Hub verifica el firewall y la
+   red local (en el portable puede pedir UAC una vez). El servidor se inicia automáticamente en el
+   puerto **8000**; si ese puerto está ocupado, elige el siguiente libre y lo guarda en
+   `desktop.json`.
 4. Con el servidor en ejecución, abre en el mismo PC:
 
    | Destino | Dirección |
@@ -299,24 +302,26 @@ powershell -ExecutionPolicy Bypass -File scripts\build_desktop.ps1
    Si la red está en perfil **Público** o falta una regla de entrada para PetFood Hub, la página
    muestra un aviso y el botón **«Copiar comando de firewall»**.
 3. El firewall de Windows debe permitir el tráfico entrante TCP en el perfil de red activo. Ten en
-   cuenta que Windows suele clasificar la Wi-Fi como **Pública** y que las reglas de `python.exe`
-   no cubren al ejecutable empaquetado `PetFoodHub.exe`. Desde PowerShell **como administrador**
-   ejecuta el script del repositorio (lee el puerto de `desktop.json` y crea la regla para todos
-   los perfiles, limitada al puerto TCP):
+   cuenta que Windows suele clasificar la Wi-Fi como **Pública**, que las reglas de `python.exe`
+   no cubren al ejecutable empaquetado `PetFoodHub.exe` y que en el perfil Público Windows suele
+   ignorar las reglas locales (`AllowLocalFirewallRules=False`). El instalador configura esto
+   automáticamente antes de abrir la app; en el portable se configura en el primer arranque (con
+   UAC) antes de iniciar el servidor. Si necesitas repararlo manualmente, desde PowerShell **como
+   administrador** ejecuta (lee el puerto de `desktop.json`, crea la regla para todos los perfiles
+   y, si el perfil sigue ignorando reglas locales, cambia la red activa a Privada):
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\configurar_firewall.ps1
    ```
 
-   También puedes crear la regla manualmente (ajusta el puerto si el escritorio muestra otro):
+   También puedes aplicar los cambios manualmente (ajusta el puerto si el escritorio muestra otro):
 
    ```powershell
+   Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
    New-NetFirewallRule -DisplayName "PetFood API LAN" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Any
    ```
 
-   Si prefieres limitar la regla a redes privadas, cambia primero la Wi-Fi a red privada con
-   `Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private` y usa
-   `-Profile Private` en la regla.
+   Tras cualquier cambio, pulsa **«Actualizar red»** en la sección **Servidor**.
 
 4. Desde el teléfono abre `http://<IP-LAN>:8000/api/v1/health` en el navegador; debe responder
    `{"status":"ok",...}`.
@@ -369,7 +374,7 @@ ejemplo:
 | `npm` no se puede cargar por la política de ejecución | PowerShell bloquea `npm.ps1` | Usa `npm.cmd` (por ejemplo `npm.cmd run dev`) o ejecuta `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
 | `El puerto 8000 ya está en uso` al arrancar la API | Otro proceso (o PetFood Hub) usa el puerto | Cierra la otra instancia, usa `--port 8001` en `uvicorn` o deja que el escritorio elija el siguiente puerto libre. |
 | El escritorio abre en un puerto distinto a 8000 | El puerto estaba ocupado | Es normal: revisa la URL real en la sección **Servidor** y usa ese puerto en el firewall y en Android. |
-| No abre desde el celular aunque el servidor esté «En ejecución» | La Wi-Fi está en perfil **Público** y no hay regla de entrada para `PetFoodHub.exe` (las de `python.exe` no aplican) | Ejecuta `scripts\configurar_firewall.ps1` como administrador o crea la regla TCP 8000 con `-Profile Any`; revisa el aviso de la sección **Servidor**. |
+| No abre desde el celular aunque el servidor esté «En ejecución» | La Wi-Fi está en perfil **Público** sin regla para `PetFoodHub.exe` y/o con `AllowLocalFirewallRules=False` (Windows ignora las reglas locales) | Ejecuta `scripts\configurar_firewall.ps1` como administrador (crea la regla y cambia la red activa a Privada si hace falta), o aplica `Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private`; revisa el aviso y pulsa «Actualizar red» en **Servidor**. |
 | La web en `:5173` muestra errores de API | La API no está en el puerto 8000 | Arranca la API (paso 2 de la Opción 2) antes de `npm run dev`. |
 | SmartScreen bloquea el instalador | Instalador sin firma comercial | «Más información → Ejecutar de todas formas». |
 | No aparecen los datos de demostración | La base ya tenía datos o se desmarcó la casilla | Los datos demo solo se siembran en bases vacías. Para probar desde cero, cierra la app y usa otra carpeta (`--data-dir` / `PETFOOD_DATA_DIR`) o respalda y elimina `%LOCALAPPDATA%\PetFood`. |

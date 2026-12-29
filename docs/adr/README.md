@@ -152,9 +152,10 @@ y un venv, pero el usuario final no debe instalar Python.
 
 **Decisión.** PyInstaller 6 en modo **onedir** con `packaging/petfood_hub.spec` (incluye
 `petfood_api/migrations`, `assets/seed_media` y `static/web` como datos, icono propio, sin consola).
-Inno Setup 7 genera `PetFoodHub-Setup-1.0.0-windows-x64.exe` (instalación por usuario, accesos
-directos, desinstalador). Se publica además un ZIP portable. Datos del usuario en
-`%LOCALAPPDATA%\PetFood`.
+Inno Setup 7 genera `PetFoodHub-Setup-1.0.0-windows-x64.exe` (requiere administrador, instala en
+`C:\Program Files\PetFoodHub`, configura firewall/red, accesos directos y desinstalador). Se publica
+además un ZIP portable que configura firewall/red con UAC en el primer arranque. Datos del usuario
+en `%LOCALAPPDATA%\PetFood`.
 
 **Consecuencias.**
 - (+) Arranque más rápido que `onefile`; instalación/desinstalación verificadas; ~154 MB

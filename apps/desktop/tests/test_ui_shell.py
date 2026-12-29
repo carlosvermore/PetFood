@@ -259,9 +259,34 @@ def test_server_page_warns_when_firewall_blocks_lan(qtbot, desktop_settings: Set
 
         holder["status"] = network_status.FirewallStatus(
             supported=True,
+            interface_alias="Wi-Fi",
             profile_name="VERGARA-5G",
             network_category="Public",
             firewall_enabled=True,
+            local_rules_allowed=False,
+            rule_allows=False,
+        )
+        page._refresh_network(force_diagnostics=True)
+        qtbot.waitUntil(
+            lambda: (
+                page._diag_status is not None
+                and page._diag_status.local_rules_allowed is False
+                and not page.firewall_banner.isHidden()
+            ),
+            timeout=5000,
+        )
+        assert "no aplica reglas locales" in page.firewall_banner.text()
+        page._copy_firewall_command()
+        assert 'Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private' in (
+            clipboard.text()
+        )
+
+        holder["status"] = network_status.FirewallStatus(
+            supported=True,
+            profile_name="VERGARA-5G",
+            network_category="Public",
+            firewall_enabled=True,
+            local_rules_allowed=True,
             rule_allows=True,
         )
         page._refresh_network(force_diagnostics=True)

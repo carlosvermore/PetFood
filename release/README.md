@@ -5,8 +5,8 @@ Todos los artefactos fueron generados el **2026-12-29** a partir del código de 
 
 | Archivo | Tamaño | Descripción |
 |---|---|---|
-| `PetFoodHub-Setup-1.0.0-windows-x64.exe` | ~52,0 MB | Instalador Windows x64 (Inno Setup 7). Instala por usuario, crea accesos directos y desinstalador. |
-| `PetFoodHub-1.0.0-windows-x64-portable.zip` | ~69,9 MB | Versión portable: descomprimir y ejecutar `PetFoodHub.exe`. |
+| `PetFoodHub-Setup-1.0.0-windows-x64.exe` | ~52,0 MB | Instalador Windows x64 (Inno Setup 7). Requiere administrador, instala en `C:\Program Files\PetFoodHub`, configura el firewall/red y crea accesos directos y desinstalador. |
+| `PetFoodHub-1.0.0-windows-x64-portable.zip` | ~69,9 MB | Versión portable: descomprimir y ejecutar `PetFoodHub.exe`; en el primer arranque configura el firewall/red (UAC) antes del servidor. |
 | `PetFood-1.0.0-android-debug.apk` | ~10,6 MB | APK Android para clientes (`com.petfood.app` 1.0.0, Android 8.0+, firmado con clave de depuración). |
 | `SHA256SUMS.txt` | — | Hashes SHA-256 de los tres artefactos anteriores. |
 | `PetFoodHub/` | ~156,2 MB | Versión portable ya descomprimida: ejecutar `PetFoodHub\PetFoodHub.exe` sin extraer el ZIP. |
@@ -25,27 +25,29 @@ Todos los artefactos fueron generados el **2026-12-29** a partir del código de 
   Windows muestra una advertencia, elegir «Más información → Ejecutar de todas formas».
 - **Android:** teléfono o tableta con Android 8.0 o superior conectado a la misma red Wi-Fi que el
   PC anfitrión.
-- Firewall de Windows: permitir el tráfico entrante TCP para el puerto del servidor en el perfil
-  de red activo. Windows suele clasificar la Wi-Fi como **Pública** y las reglas existentes para
-  `python.exe` no cubren al ejecutable `PetFoodHub.exe`. Desde PowerShell **como administrador**
-  ejecuta el script del repositorio (detecta el puerto en `desktop.json` y crea la regla para
-  todos los perfiles, limitada al puerto TCP):
+- Firewall de Windows: el instalador lo configura automáticamente antes de abrir la app y el
+  portable lo hace en el primer arranque (con UAC) antes de iniciar el servidor. Windows suele
+  clasificar la Wi-Fi como **Pública**, las reglas de `python.exe` no cubren a `PetFoodHub.exe` y
+  en el perfil Público Windows suele ignorar las reglas locales
+  (`AllowLocalFirewallRules=False`); en ese caso la red activa se marca como Privada y se crea la
+  regla de entrada para `PetFoodHub.exe`. Para repararlo manualmente, desde PowerShell **como
+  administrador**:
   ```powershell
   powershell -ExecutionPolicy Bypass -File scripts\configurar_firewall.ps1
   ```
-  O crea la regla manualmente:
+  O aplica los cambios manualmente:
   ```powershell
+  Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
   New-NetFirewallRule -DisplayName "PetFood API LAN" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Any
   ```
-  Si prefieres limitar la regla a redes privadas, cambia la Wi-Fi a red privada con
-  `Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private` y usa
-  `-Profile Private`. La sección **Servidor** de PetFood Hub avisa si detecta la red en perfil
-  Público sin una regla de entrada y permite copiar el comando.
+  La sección **Servidor** de PetFood Hub avisa si detecta la red en perfil Público, reglas locales
+  deshabilitadas o la falta de una regla de entrada, y permite copiar el comando correspondiente.
 
 ## 2. Instalación en Windows
 
-1. Ejecutar `PetFoodHub-Setup-1.0.0-windows-x64.exe` y seguir el asistente (instalación por
-   usuario en `%LOCALAPPDATA%\Programs\PetFoodHub`, sin permisos de administrador).
+1. Ejecutar `PetFoodHub-Setup-1.0.0-windows-x64.exe` y seguir el asistente; Windows pedirá
+   permisos de administrador (UAC) para instalar en `C:\Program Files\PetFoodHub`. Durante la
+   instalación se configura automáticamente el firewall/red local para el acceso desde el celular.
 2. Abrir **PetFood Hub** desde el menú Inicio (o el acceso directo del escritorio si se marcó).
 3. **Primer inicio:** aparece el asistente para crear la tienda (nombre), el administrador (nombre,
    correo y contraseña) y deja el servidor iniciado automáticamente. La casilla **«Incluir datos
@@ -148,7 +150,7 @@ Guías por componente: [API](../apps/api/README.md) · [Escritorio](../apps/desk
 
 | Síntoma | Causa probable | Acción |
 |---|---|---|
-| La web no abre desde otro dispositivo | Firewall de Windows (Wi-Fi en perfil Público sin regla para `PetFoodHub.exe`) o red de invitados | Ejecutar `scripts\configurar_firewall.ps1` como administrador o crear la regla TCP del puerto con `-Profile Any`; usar la misma red sin aislamiento. |
+| La web no abre desde otro dispositivo | Firewall de Windows (Wi-Fi en perfil Público sin regla para `PetFoodHub.exe`, o `AllowLocalFirewallRules=False`) o red de invitados | Ejecutar `scripts\configurar_firewall.ps1` como administrador (crea la regla y cambia la red activa a Privada si hace falta), o aplicar `Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private`; usar la misma red sin aislamiento. |
 | La app Android no conecta | URL incorrecta o servidor detenido | Verificar la URL en la sección Servidor; probar `http://IP:PUERTO/api/v1/health` en el navegador del teléfono. |
 | «El puerto 8000 ya está en uso» | Otro programa usa el puerto | PetFood Hub elige otro puerto libre al arrancar; revisar la URL mostrada en Servidor. |
 | SmartScreen bloquea el instalador | Instalador sin firma comercial | «Más información → Ejecutar de todas formas». |

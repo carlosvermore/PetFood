@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import logging
 import os
+import queue
 import sys
+import threading
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from petfood_api.config import Settings
 from PySide6.QtCore import QTimer
@@ -23,6 +28,11 @@ from .config import (
     preferences_path,
     resolve_data_dir,
     save_preferences,
+)
+from .firewall_setup import (
+    apply_lan_fix,
+    inspect_lan_access,
+    should_configure_on_startup,
 )
 from .main_window import MainWindow
 from .server import ApiServer, setup_logging
@@ -49,6 +59,108 @@ def _record_unhandled_exception(exc_type, exc, tb) -> None:  # type: ignore[no-u
     logging.getLogger("petfood.desktop").error(
         "Excepción no controlada", exc_info=(exc_type, exc, tb)
     )
+
+
+def prepare_lan_access_before_startup(
+    window: MainWindow,
+    port: int,
+    on_ready: Callable[[], None],
+) -> None:
+    """Verifica firewall/red y, si hace falta, pide UAC antes de iniciar el servidor."""
+    results: queue.Queue[tuple[bool, Any]] = queue.Queue()
+    state: dict[str, Any] = {"stage": "inspect", "lan_ip": None}
+    timer = QTimer(window)
+    timer.setInterval(120)
+
+    def stop_timer() -> None:
+        timer.stop()
+        timer.deleteLater()
+
+    def start_worker(action: Callable[[], Any]) -> None:
+        def worker() -> None:
+            try:
+                results.put((True, action()))
+            except Exception as exc:  # noqa: BLE001 - se informa en la interfaz
+                results.put((False, exc))
+
+        threading.Thread(target=worker, name="petfood-lan-startup", daemon=True).start()
+
+    def fail(message: str) -> None:
+        stop_timer()
+        window.statusBar().clearMessage()
+        QMessageBox.warning(
+            window,
+            "PetFood Hub",
+            f"{message}\n\nEl servidor no se inició automáticamente. Configura el acceso en la "
+            "sección «Servidor» y luego inícialo manualmente.",
+        )
+        window.statusBar().showMessage(
+            "Servidor no iniciado: configura el firewall/red local en la sección Servidor.",
+            15000,
+        )
+        with contextlib.suppress(Exception):
+            window._navigate("server")  # type: ignore[attr-defined]
+
+    def poll() -> None:
+        try:
+            success, value = results.get_nowait()
+        except queue.Empty:
+            return
+        stage = state["stage"]
+        if not success:
+            fail(f"No se pudo verificar o configurar el acceso desde la red local:\n{value}")
+            return
+
+        if stage == "inspect":
+            lan_ip, status = value
+            if not lan_ip or not status.needs_attention:
+                stop_timer()
+                window.statusBar().clearMessage()
+                on_ready()
+                return
+            state["lan_ip"] = lan_ip
+            window.statusBar().showMessage(
+                "Se necesita configurar el firewall para el acceso desde la red local…", 0
+            )
+            question = QMessageBox(window)
+            question.setIcon(QMessageBox.Icon.Warning)
+            question.setWindowTitle("Configurar acceso desde la red local")
+            question.setText(
+                "Windows Firewall está bloqueando la conexión desde otros dispositivos."
+            )
+            question.setInformativeText(
+                "PetFood Hub necesita permisos de administrador para crear la regla de firewall "
+                "y, si es necesario, marcar la red Wi-Fi/Ethernet actual como Privada. Windows "
+                "mostrará un aviso de permisos (UAC).\n\n¿Deseas configurarlo ahora?"
+            )
+            question.setStandardButtons(
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+            question.setDefaultButton(QMessageBox.StandardButton.Yes)
+            if question.exec() != QMessageBox.StandardButton.Yes:
+                fail(
+                    "No se configuró el acceso desde la red local. Otros dispositivos no podrán "
+                    "conectarse hasta configurar el firewall y la red."
+                )
+                return
+            state["stage"] = "apply"
+            window.statusBar().showMessage("Configurando firewall y red local…", 0)
+            start_worker(lambda: apply_lan_fix(port, str(state["lan_ip"])))
+            return
+
+        outcome = value
+        if not outcome.ok:
+            fail(outcome.message)
+            return
+        stop_timer()
+        window.statusBar().clearMessage()
+        window.statusBar().showMessage("Acceso desde la red local configurado.", 5000)
+        on_ready()
+
+    timer.timeout.connect(poll)
+    timer.start()
+    window.statusBar().showMessage("Verificando acceso desde la red local…", 0)
+    start_worker(lambda: inspect_lan_access(port))
 
 
 def prepare_runtime(
@@ -125,12 +237,28 @@ def main(argv: list[str] | None = None) -> int:
     window = MainWindow(settings, server, auto_start=False)
     window.show()
 
-    def startup() -> None:
+    auto_start = prefs.auto_start_server or credentials is not None
+
+    def complete_startup() -> None:
         try:
-            if prefs.auto_start_server or credentials is not None:
+            if auto_start:
                 window.start_server()
             if credentials is not None:
                 window.login_with(*credentials)
+        except Exception as exc:  # noqa: BLE001 - nunca debe fallar en silencio un slot de Qt
+            logging.getLogger("petfood.desktop").exception("Error durante el arranque")
+            QMessageBox.critical(
+                window,
+                "PetFood Hub",
+                f"Ocurrió un error inesperado durante el arranque:\n{exc}",
+            )
+
+    def startup() -> None:
+        try:
+            if auto_start and should_configure_on_startup(settings.host):
+                prepare_lan_access_before_startup(window, settings.port, complete_startup)
+                return
+            complete_startup()
         except Exception as exc:  # noqa: BLE001 - nunca debe fallar en silencio un slot de Qt
             logging.getLogger("petfood.desktop").exception("Error durante el arranque")
             QMessageBox.critical(
