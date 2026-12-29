@@ -74,7 +74,7 @@ Archivos: `apps/api/tests/test_health_catalog.py` (8), `test_auth.py` (7), `test
 |---|---|---|---|---|---|
 | TC-API-01 | Salud y metadatos | `GET /api/v1/health` | 200 `{status: ok, app, version, time}` | — | Aprobado |
 | TC-API-02 | Catálogo público paginado y ordenado | `GET /products?page=1&page_size=4&sort=price_asc` | 4 ítems, `total=10`, `pages=3`, orden ascendente | RF-01, RF-03 | Aprobado |
-| TC-API-03 | Búsqueda sin mayúsculas/tildes | `q=aves canoras`, `q=AVES CANORAS`, `q=premio` | Mismo resultado; encuentra «Mezcla para Aves Cantoras» | RF-02 | Aprobado |
+| TC-API-03 | Búsqueda sin mayúsculas/tildes | `q=aves cantoras`, `q=AVES CANTORAS`, `q=premio` | Mismo resultado; encuentra «Mezcla para Aves Cantoras» | RF-02 | Aprobado |
 | TC-API-04 | Filtros combinados y booleanos falsos | `category=perros`, `on_sale=true`, `on_sale=false`, `featured=true`, `low_stock=true` | Cada filtro devuelve el subconjunto correcto; `false` no se ignora | RF-03 | Aprobado |
 | TC-API-05 | Detalle por slug o id numérico | `GET /products/mezcla-aves-cantoras-500g`, `GET /products/1` | 200 con categoría, precio y stock; inexistente → 404 | RF-01, RF-04 | Aprobado |
 | TC-API-06 | Configuración pública | `GET /settings/public` | 200; moneda COP, 0 decimales, envío 5000 | RF-05 | Aprobado |
@@ -175,6 +175,26 @@ pruebas de lógica/cliente/servidor/respaldos descritas en la sección 6.3).
 | TC-ACE-01 | Instalador Windows | Instalación silenciosa → ejecutar `PetFoodHub.exe` → health/login/CSV → desinstalar | Instala en carpeta indicada, servidor responde, 10 productos, login ADMIN, CSV, desinstalación elimina archivos | Aprobado |
 | TC-ACE-02 | ZIP portable | Descomprimir y abrir `PetFoodHub.exe` | Igual comportamiento que el instalador | Aprobado |
 | TC-ACE-03 | APK | `aapt dump badging` | `com.petfood.app` v1.0.0, minSdk 26, targetSdk 35, permisos INTERNET y ACCESS_NETWORK_STATE | Aprobado |
+| TC-E2E-01 | Prueba funcional E2E en vivo (`scripts/qa_e2e.py`) | Servidor real temporal + HTTP: bloques A–H | **154 verificaciones, 0 fallidas** (servicio, web, catálogo, auth, direcciones/favoritos, pedidos, admin/inventario, usuarios/config/CSV/auditoría, respaldo/restauración) | Aprobado |
+
+### 6.7 Prueba funcional E2E en vivo (complemento de aceptación)
+
+`scripts/qa_e2e.py` levanta una instancia real temporal (base migrada, datos semilla, API embebida
+en un puerto libre) y recorre por HTTP los flujos completos del sistema, incluyendo la web
+compilada, los medios, las reglas de negocio y la restauración de un respaldo con reinicio del
+servidor. Resultado de la última ejecución: **154 verificaciones OK, 0 fallidas**
+(`qa/qa-funcional-e2e.txt`). Bloques cubiertos:
+
+| Bloque | Qué verifica |
+|---|---|
+| A. Servicio y web | `/health`, SPA en `/` y rutas profundas, bundle JS/CSS, CSP y cabeceras, 404 JSON de API, medios semilla, configuración pública |
+| B. Catálogo | Paginación/orden, imágenes 200, búsqueda sin mayúsculas/tildes (incluida errata «cantoras»), filtros `category`, `on_sale`, `featured`, detalle por slug/id y 404 |
+| C. Autenticación | Registro válido/duplicado/débil, login correcto/incorrecto, `/auth/me`, refresh con rotación y revocación por reutilización, logout, bloqueo 429 con `Retry-After`, roles 401/403 |
+| D. Clientes | Validación de direcciones, dirección principal única, aislamiento entre usuarios, favoritos idempotentes |
+| E. Pedidos | Total con envío, instantánea de dirección, stock descontado, idempotencia, cantidad máxima 99 (422), stock insuficiente (409), producto inexistente (400), flujo completo a domicilio, flujo de recogida sin `OUT_FOR_DELIVERY`, cancelación con reembolso y reposición de stock, cancelación por cliente solo en `PENDING`, privacidad entre clientes |
+| F. Administración | Categorías (409 con productos, slug único), validaciones y CRUD de productos, carga de imagen PNG real y rechazo de archivos falsos, borrado lógico con pedidos, ajustes de inventario (+5, 409 negativo, 422 cero) y movimientos |
+| G. Usuarios y reportes | Roles STAFF (403 en configuración/usuarios/auditoría), protección del administrador, desactivación con revocación de sesión, configuración y reflejo público, CSV con BOM/filtros/rango inválido, tablero (5 pedidos, 1 abierto, ventas 283 500), clientes con totales pagados, auditoría y filtros |
+| H. Respaldo y restauración | Crear ZIP, verificar integridad, mutar la tienda, detener servidor, restaurar con copia previa, reiniciar, comprobar datos restaurados y login |
 
 ## 7. Resumen de resultados
 
@@ -185,6 +205,7 @@ pruebas de lógica/cliente/servidor/respaldos descritas en la sección 6.3).
 | Vitest web | 23 | 23 | 0 | 100 % |
 | JUnit Android | 6 | 6 | 0 | 100 % |
 | **Total automatizado** | **107** | **107** | **0** | **100 %** |
+| Prueba funcional E2E en vivo | 154 verificaciones | 154 | 0 | 100 % |
 | Locust | 306 solicitudes | 306 | 0 | 100 % |
 
 **Cobertura Python (ramas):** 88 % combinada; API 91 % y escritorio ~85 % (promedio). Módulos
@@ -201,6 +222,7 @@ queda abierto; el riesgo residual de Pillow y el HTTP en LAN están aceptados y 
 | Evidencia | Ubicación |
 |---|---|
 | Reporte HTML de pruebas Python | `qa/pytest-report.html` |
+| Prueba funcional E2E en vivo | `qa/qa-funcional-e2e.txt` (`scripts/qa_e2e.py`) |
 | Cobertura HTML y XML | `qa/coverage/html/index.html`, `qa/coverage/coverage.xml` |
 | Salida de consola de pytest | `qa/pytest-consola.txt` |
 | Pruebas y lint web | `qa/web-tests.txt`, `qa/web-lint.txt` |
@@ -217,8 +239,11 @@ queda abierto; el riesgo residual de Pillow y el HTTP en LAN están aceptados y 
 powershell -ExecutionPolicy Bypass -File scripts\quality.ps1
 
 # Solo Python
-uv run ruff check apps/api apps/desktop
+uv run ruff check apps/api apps/desktop scripts
 uv run pytest --cov=petfood_api --cov=petfood_desktop --cov-report=term-missing
+
+# Prueba funcional E2E en vivo (154 verificaciones: API, web, pedidos, admin y respaldo)
+uv run python scripts\qa_e2e.py
 
 # Carga (30 s, 20 usuarios)
 uv run python scripts/run_loadtest.py --users 20 --duration 30s

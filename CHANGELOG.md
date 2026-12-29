@@ -53,6 +53,9 @@ métricas, instaladores y automatización de calidad.
   - 23 pruebas web y pruebas unitarias Android; análisis estático con Ruff, ESLint, Bandit y Radon.
   - Prueba de carga con Locust (20 usuarios, 306 solicitudes, 0 fallos) y auditoría de dependencias
     con pip-audit.
+  - Prueba funcional E2E en vivo (`scripts/qa_e2e.py`): 154 verificaciones sobre servidor real
+    temporal (web compilada, catálogo, autenticación, pedidos, administración y respaldo/restauración)
+    con evidencia en `qa/qa-funcional-e2e.txt`.
   - Documento IEEE, requisitos, UML, ADR, mapeo ISO 9001/27001/25010/29119, plan de pruebas,
     métricas, guion de video y bitácora.
   - Pipeline de GitLab CI y script `scripts/quality.ps1`.

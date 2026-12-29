@@ -71,7 +71,7 @@ Prioridad MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | ID | Requisito | Prioridad | Criterio de aceptación |
 |---|---|---|---|
 | RF-01 | El sistema muestra el catálogo público de productos activos de categorías activas, con nombre, precio, precio anterior (si está en oferta), descuento, stock, categoría e imagen. | M | `GET /api/v1/products` devuelve solo productos visibles; un producto inactivo o de categoría inactiva no aparece y su detalle responde 404. |
-| RF-02 | El cliente puede buscar productos por nombre o descripción sin distinguir mayúsculas ni tildes. | M | Buscar `aves canoras` y `AVES CANORAS` devuelve el mismo resultado; la búsqueda usa `petfood_fold`. |
+| RF-02 | El cliente puede buscar productos por nombre o descripción sin distinguir mayúsculas ni tildes. | M | Buscar `aves cantoras` y `AVES CANTORAS` devuelve el mismo resultado; la búsqueda usa `petfood_fold`. |
 | RF-03 | El cliente puede filtrar por categoría, solo ofertas y destacados, ordenar por precio/nombre/recientes y paginar resultados. | M | Combinaciones de `category`, `on_sale`, `featured`, `sort`, `page` responden con `total`, `pages` y `items` coherentes. |
 | RF-04 | La ficha del producto muestra imagen, descripción, disponibilidad, ahorro, categoría, productos relacionados y permite elegir cantidad. | M | La cantidad se limita al stock disponible (máx. 99) y se refleja el total estimado. |
 | RF-05 | El sistema expone la configuración pública de la tienda (nombre, eslogan, contacto, dirección, moneda, costo de envío, canales habilitados). | M | `GET /api/v1/settings/public` responde sin autenticación y coincide con lo configurado por el administrador. |

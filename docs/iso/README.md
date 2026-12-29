@@ -34,6 +34,7 @@ flowchart LR
 | Cobertura combinada (ramas) | 88 % | `qa/coverage/index.html`, `qa/coverage/coverage.xml` |
 | Pruebas web | 23 aprobadas | `qa/web-tests.txt` |
 | Pruebas unitarias Android | 6 aprobadas | `qa/mobile-unit-tests.xml` |
+| Prueba funcional E2E en vivo (API + web + respaldo) | 154 verificaciones, 0 fallidas | `qa/qa-funcional-e2e.txt` |
 | Lint Python (Ruff) | 0 errores / 0 avisos | `scripts/quality.ps1` |
 | Lint TypeScript (ESLint) | 0 errores | `qa/web-lint.txt` |
 | Análisis estático de seguridad (Bandit) | 0 hallazgos | `qa/bandit-report.txt` |

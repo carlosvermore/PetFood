@@ -88,7 +88,7 @@ describe("adminNextStatuses", () => {
 
 describe("normalizeSearch", () => {
   it("ignora mayúsculas y acentos", () => {
-    expect(normalizeSearch("  ALIMENTO Aves Canoras ")).toBe("alimento aves canoras");
+    expect(normalizeSearch("  ALIMENTO Aves Cantoras ")).toBe("alimento aves cantoras");
     expect(normalizeSearch("Conejo Ñandú")).toBe("conejo nandu");
   });
 });

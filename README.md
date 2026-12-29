@@ -14,6 +14,7 @@ requiere Internet ni pasarelas de pago.
 |---|---|
 | Requisitos funcionales / no funcionales | 39 / 16 implementados y verificados |
 | Pruebas automatizadas | **107 aprobadas, 0 fallidas** (34 API + 44 escritorio + 23 web + 6 Android) |
+| Prueba funcional E2E en vivo | **154 verificaciones, 0 fallidas** (API, web, pedidos, admin, respaldo) |
 | Cobertura de ramas Python (API + escritorio) | **88 %** |
 | Análisis estático | Ruff 0 avisos · ESLint 0 errores · Bandit 0 hallazgos · Radon A (3,09) |
 | Dependencias | pip-audit: 0 vulnerabilidades corregibles; 1 residual de Pillow no explotable (documentada) |
@@ -176,6 +177,9 @@ cd apps/web; npm run lint; npm run test; npm run build
 
 # Android
 cd apps/mobile; .\gradlew.bat testDebugUnitTest lintDebug assembleDebug
+
+# Prueba funcional E2E en vivo (154 verificaciones sobre servidor real temporal)
+uv run python scripts\qa_e2e.py
 
 # Carga (20 usuarios, 30 s) y capturas de escritorio
 uv run python scripts\run_loadtest.py --users 20 --duration 30s

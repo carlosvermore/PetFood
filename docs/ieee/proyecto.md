@@ -270,7 +270,7 @@ stateDiagram-v2
 - **Idempotencia:** `(customer_id, client_order_id)` es único; un reintento devuelve el pedido
   existente sin volver a descontar stock.
 - **Búsqueda normalizada:** una función SQLite registrada (`petfood_fold`) elimina tildes y
-  mayúsculas, de modo que «aves canoras» encuentra «Aves Cantoras».
+  mayúsculas, de modo que «aves cantoras» encuentra «Aves Cantoras».
 - **Dinero exacto:** no se usa punto flotante; el formato y la conversión se prueban en Python,
   TypeScript y Kotlin.
 - **Respaldos consistentes:** se usa la API de respaldo en línea de SQLite, que incluye los cambios
@@ -406,6 +406,14 @@ operan la interfaz con pytest-qt en modo `offscreen`.
 | Web | Vitest + Testing Library | 23 | 23 | 0 |
 | Android | JUnit 4 | 6 | 6 | 0 |
 | **Total** | | **107** | **107** | **0** |
+
+Como complemento de aceptación se ejecutó una **prueba funcional E2E en vivo**
+(`scripts/qa_e2e.py`) contra una instancia real temporal: 154 verificaciones sobre la SPA servida,
+el catálogo, la autenticación y el bloqueo por intentos, direcciones y favoritos, la creación
+idempotente de pedidos, los flujos completos de domicilio y recogida, cancelaciones con reembolso
+y reposición de stock, el CRUD de catálogo e imágenes, el inventario, los roles, el CSV, la
+auditoría y la restauración de un respaldo con reinicio del servidor; todas aprobadas
+(`qa/qa-funcional-e2e.txt`).
 
 La cobertura de ramas combinada de Python fue **88 %** (API 91 %, escritorio 85 % aproximado). Los
 módulos críticos superan el 94 % (`services/orders.py` 95 %, `services/catalog.py` 98 %,

@@ -9,6 +9,7 @@ ejecutadas sobre el código final y son reproducibles con `scripts/quality.ps1`.
 |---|---|---|---|---|
 | Funcionalidad | Requisitos funcionales implementados | 39/39 (100 %) | 100 % | Cumplido |
 | Pruebas | Pruebas automatizadas aprobadas | 107/107 (100 %) | 100 % | Cumplido |
+| Funcionalidad E2E | Verificaciones funcionales en vivo | 154/154 (100 %) | 100 % | Cumplido |
 | Cobertura | Cobertura de ramas API + escritorio | **88 %** | ≥ 80 % | Cumplido |
 | Estático | Hallazgos Ruff + ESLint + Bandit | 0 | 0 | Cumplido |
 | Seguridad | Vulnerabilidades corregibles (pip-audit) | 0 (+1 residual no explotable) | 0 | Cumplido con salvedad |
@@ -28,6 +29,7 @@ ejecutadas sobre el código final y son reproducibles con `scripts/quality.ps1`.
 | Vitest web | `format.test.ts` (12), `api.test.ts` (5), `CartContext.test.tsx` (4), `Login.test.tsx` (2) | 23/23 | ~4 s | `qa/web-tests.txt` |
 | JUnit Android | `FormattingTest.kt` (6) | 6/6 | ~1 min | `qa/mobile-unit-tests.xml` |
 | **Total** | **107 pruebas** | **107 (100 %)** | ~2,5 min | — |
+| E2E funcional en vivo | `scripts/qa_e2e.py` (bloques A–H) | 154/154 verificaciones | ~1 min | `qa/qa-funcional-e2e.txt` |
 
 ### Cobertura Python por módulo (ramas, extracto)
 
