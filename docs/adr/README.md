@@ -192,12 +192,12 @@ trazables, no capturas aisladas.
 
 **Decisión.** Todo el aseguramiento de calidad se automatiza: `pytest` (API + escritorio con
 `pytest-qt`), `vitest`, pruebas JVM, `ruff`, `eslint`, `bandit`, `pip-audit`, `radon`, `locust`,
-`scripts/quality.ps1`, `scripts/capture_desktop_screens.py` y `.gitlab-ci.yml`. Las salidas se
-versionan en `qa/` y `docs/evidencias/`.
+`scripts/quality.ps1` y `scripts/capture_desktop_screens.py`. Las salidas se versionan en `qa/` y
+`docs/evidencias/`.
 
 **Consecuencias.**
-- (+) Resultados repetibles por cualquier evaluador con un comando; el pipeline puede fallar
-  ante regresiones.
+- (+) Resultados repetibles por cualquier evaluador con un comando; la batería de calidad puede
+  fallar ante regresiones.
 - (−) Los reportes HTML/CSV incrementan el tamaño del repositorio (se excluyen artefactos pesados
   de compilación y `node_modules`).
 

@@ -1,6 +1,6 @@
 # Modelado UML y arquitectura — PetFood
 
-Diagramas en sintaxis **Mermaid** (GitLab y GitHub los renderizan directamente). Cada diagrama
+Diagramas en sintaxis **Mermaid** (GitHub los renderiza directamente). Cada diagrama
 enlaza con los requisitos de [`docs/requisitos.md`](../requisitos.md) y con las decisiones de
 arquitectura de [`docs/adr/README.md`](../adr/README.md).
 

@@ -2,7 +2,7 @@
 
 **Autores:** _[Nombre del integrante 1]_, _[Nombre del integrante 2]_, _[Nombre del integrante 3]_
 **Afiliación:** _[Programa académico, Universidad]_
-**Curso:** Calidad de Software · **Repositorio:** <https://gitlab.com/na-group1433853/NA-project>
+**Curso:** Calidad de Software · **Repositorio:** _[pegar aquí el enlace del repositorio en GitHub]_
 **Versión del documento:** 1.0 · **Fecha:** 28 de diciembre de 2026
 
 ---
@@ -170,7 +170,7 @@ no conformidades.
 **Gestión de requisitos y cambios.** Los requisitos se codifican (`RF-xx`, `RNF-xx`, `RN-xx`) y se
 mantienen en un único documento versionado. Los cambios de arquitectura se registran como ADR
 (*Architecture Decision Records*) [12]. El control de versiones usa Git con una rama `main` y
-commits atómicos; el pipeline de GitLab CI reproduce las verificaciones.
+commits atómicos; el script `scripts/quality.ps1` reproduce las verificaciones.
 
 **Gestión de la calidad.** Se definieron ocho objetivos medibles (Tabla II) y se automatizó su
 medición con `scripts/quality.ps1`, que ejecuta Ruff, pytest con cobertura, Bandit, pip-audit,
@@ -591,7 +591,7 @@ producción; (7) realizar una evaluación de usabilidad y accesibilidad con usua
 
 ### Anexo A. Enlaces y artefactos
 
-- **Repositorio GitLab:** <https://gitlab.com/na-group1433853/NA-project>
+- **Repositorio GitHub:** _[pegar aquí el enlace del repositorio en GitHub]_
 - **Video de sustentación:** _[pegar aquí el enlace al video grabado por el equipo]_
 - **Instalador Windows:** `release/PetFoodHub-Setup-1.0.0-windows-x64.exe`
 - **ZIP portable:** `release/PetFoodHub-1.0.0-windows-x64-portable.zip`

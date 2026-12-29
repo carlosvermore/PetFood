@@ -5,7 +5,6 @@
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "PetFood"
 #define MyAppExeName "PetFoodHub.exe"
-#define MyAppURL "https://gitlab.com/na-group1433853/NA-project"
 
 [Setup]
 AppId={{7F2C1B4E-5A63-4E8D-9B0E-3C2D4E5F6A7B}
@@ -13,8 +12,6 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-AppPublisherURL={#MyAppURL}
-AppSupportURL={#MyAppURL}
 DefaultDirName={autopf}\PetFoodHub
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes

@@ -32,7 +32,7 @@
 
 **En pantalla:** diapositiva con el logo `petf🐾d`, título «PetFood: sistema multiplataforma de
 gestión de pedidos para tiendas de mascotas en red local», nombres de los integrantes, asignatura
-Calidad de Software, fecha, enlace al repositorio GitLab.
+Calidad de Software, fecha, enlace al repositorio GitHub.
 
 **Narración sugerida:**
 > «Buenos días. Somos _[integrantes]_ del curso de Calidad de Software. Presentamos PetFood, un
@@ -154,12 +154,11 @@ PetFood Hub, API en `:8000`, web y app Android en la LAN.
 > A y una prueba de carga con cero errores y 110 milisegundos en el percentil 95. El proceso está
 > documentado según ISO 9001, con siete no conformidades detectadas y cerradas; ISO 27001, con
 > matriz de 18 riesgos y controles; ISO 25010, con evaluación por característica; y 29119, con
-> plan y matriz de trazabilidad. Todo se regenera con un script y un pipeline de integración
-> continua.»
+> plan y matriz de trazabilidad. Todo se regenera con un script de calidad reproducible.»
 
 ### Escena 6 · Cierre (7:50 – 8:20)
 
-**En pantalla:** diapositiva final con conclusiones, enlaces (repositorio GitLab, video,
+**En pantalla:** diapositiva final con conclusiones, enlaces (repositorio GitHub, video,
 `release/README.md`) y agradecimiento.
 
 **Narración sugerida:**
@@ -188,4 +187,4 @@ PetFood Hub, API en `:8000`, web y app Android en la LAN.
 3. Reemplazar los marcadores `[pegar aquí el enlace...]` en `README.md`, `docs/ieee/proyecto.md`
    y este documento; actualizar los datos de portada y regenerar `docs/ieee/PetFood_IEEE.docx` con
    `uv run python scripts/build_ieee_docx.py`.
-4. Hacer commit y push al repositorio GitLab.
+4. Hacer commit y push al repositorio GitHub.
