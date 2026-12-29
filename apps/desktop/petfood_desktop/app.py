@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import logging
+import os
 import sys
 from pathlib import Path
 
@@ -28,6 +30,27 @@ from .setup_wizard import SetupWizard
 from .theme import STYLESHEET
 
 
+def ensure_standard_streams() -> None:
+    """Evita fallos de librerías que usan sys.stdout/stderr en el ejecutable sin consola.
+
+    PyInstaller en modo ventana (console=False) deja ambos flujos en None cuando se
+    abre con doble clic desde el Explorador; uvicorn y otros módulos asumen que existen.
+    """
+    for name in ("stdout", "stderr"):
+        if getattr(sys, name) is None:
+            stream = open(os.devnull, "w", encoding="utf-8")  # noqa: SIM115 - vive todo el proceso
+            setattr(sys, name, stream)
+
+
+def _record_unhandled_exception(exc_type, exc, tb) -> None:  # type: ignore[no-untyped-def]
+    """Registra en petfood.log las excepciones no controladas (incluidos slots de Qt)."""
+    if issubclass(exc_type, KeyboardInterrupt):
+        return
+    logging.getLogger("petfood.desktop").error(
+        "Excepción no controlada", exc_info=(exc_type, exc, tb)
+    )
+
+
 def prepare_runtime(
     data_dir_override: str | Path | None = None,
 ) -> tuple[Settings, DesktopPreferences]:
@@ -47,6 +70,7 @@ def prepare_runtime(
 
 
 def main(argv: list[str] | None = None) -> int:
+    ensure_standard_streams()
     raw_args = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(
         prog="petfood-hub",
@@ -80,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
             f"No se pudo preparar la base de datos local:\n{exc}",
         )
         return 1
+    sys.excepthook = _record_unhandled_exception
 
     icon_path = settings.media_dir / "seed" / "brand" / "icon-192.png"
     if icon_path.is_file():
@@ -101,10 +126,18 @@ def main(argv: list[str] | None = None) -> int:
     window.show()
 
     def startup() -> None:
-        if prefs.auto_start_server or credentials is not None:
-            window.start_server()
-        if credentials is not None:
-            window.login_with(*credentials)
+        try:
+            if prefs.auto_start_server or credentials is not None:
+                window.start_server()
+            if credentials is not None:
+                window.login_with(*credentials)
+        except Exception as exc:  # noqa: BLE001 - nunca debe fallar en silencio un slot de Qt
+            logging.getLogger("petfood.desktop").exception("Error durante el arranque")
+            QMessageBox.critical(
+                window,
+                "PetFood Hub",
+                f"Ocurrió un error inesperado durante el arranque:\n{exc}",
+            )
 
     QTimer.singleShot(80, startup)
     return int(app.exec())

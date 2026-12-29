@@ -1,12 +1,12 @@
 # Artefactos de la versión 1.0.0 — PetFood
 
-Todos los artefactos fueron generados el **2026-12-28** a partir del código de la rama `main`
+Todos los artefactos fueron generados el **2026-12-29** a partir del código de la rama `main`
 (ver `git log`) y verificados antes de la entrega.
 
 | Archivo | Tamaño | Descripción |
 |---|---|---|
-| `PetFoodHub-Setup-1.0.0-windows-x64.exe` | ~51,5 MB | Instalador Windows x64 (Inno Setup 7). Instala por usuario, crea accesos directos y desinstalador. |
-| `PetFoodHub-1.0.0-windows-x64-portable.zip` | ~68,9 MB | Versión portable: descomprimir y ejecutar `PetFoodHub.exe`. |
+| `PetFoodHub-Setup-1.0.0-windows-x64.exe` | ~52,0 MB | Instalador Windows x64 (Inno Setup 7). Instala por usuario, crea accesos directos y desinstalador. |
+| `PetFoodHub-1.0.0-windows-x64-portable.zip` | ~69,9 MB | Versión portable: descomprimir y ejecutar `PetFoodHub.exe`. |
 | `PetFood-1.0.0-android-debug.apk` | ~10,6 MB | APK Android para clientes (`com.petfood.app` 1.0.0, Android 8.0+, firmado con clave de depuración). |
 | `SHA256SUMS.txt` | — | Hashes SHA-256 de los tres artefactos anteriores. |
 | `PetFoodHub/` | ~153,9 MB | Carpeta generada por PyInstaller (salida de build, no se versiona). |

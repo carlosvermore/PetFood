@@ -95,6 +95,11 @@ métricas, instaladores y automatización de calidad.
   en `docs/iso/iso-27001.md`).
 - `python -m petfood_desktop --help` fallaba al formatear la ayuda porque `%LOCALAPPDATA%` no estaba
   escapado para `argparse`; ahora la opción `--data-dir` se muestra correctamente.
+- El servidor embebido no iniciaba al abrir PetFood Hub con doble clic (ejecutable sin consola):
+  `uvicorn.Config` fallaba al crear su formatter porque `sys.stdout`/`sys.stderr` son `None`, y la
+  excepción quedaba silenciada en el slot de Qt. Ahora el servidor usa la configuración de logs
+  propia de PetFood, se normalizan los flujos ausentes, los errores de arranque se registran en
+  `petfood.log` y en la interfaz, y se añadió una prueba de regresión sin consola.
 
 ### Seguridad
 

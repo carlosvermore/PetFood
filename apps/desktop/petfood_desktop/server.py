@@ -16,6 +16,7 @@ from .config import is_port_free
 
 LOG_FORMAT = "%(asctime)s  %(levelname)s  %(message)s"
 LOG_DATE_FORMAT = "%H:%M:%S"
+LOG_LOGGER_NAMES = ("petfood", "uvicorn", "uvicorn.error")
 
 
 class RingLogHandler(logging.Handler):
@@ -53,42 +54,47 @@ def setup_logging(settings: Settings) -> RingLogHandler:
     settings.ensure_directories()
     log_file = settings.log_dir / "petfood.log"
 
-    logger = logging.getLogger("petfood")
-    logger.setLevel(logging.INFO)
-    if not any(isinstance(handler, RingLogHandler) for handler in logger.handlers):
-        RING_HANDLER.setLevel(logging.INFO)
-        logger.addHandler(RING_HANDLER)
+    # Reemplaza los FileHandler previos (por si cambiaron los datos en pruebas o reinicios).
+    previous: set[logging.FileHandler] = set()
+    for name in LOG_LOGGER_NAMES:
+        target = logging.getLogger(name)
+        for handler in list(target.handlers):
+            if isinstance(handler, logging.FileHandler):
+                target.removeHandler(handler)
+                previous.add(handler)
+    for handler in previous:
+        handler.close()
 
-    # Reemplaza el FileHandler previo (por si cambiaron los datos en pruebas o reinicios).
-    for handler in list(logger.handlers):
-        if isinstance(handler, logging.FileHandler):
-            logger.removeHandler(handler)
-            handler.close()
+    file_handler: logging.FileHandler | None = None
     try:
         file_handler = logging.FileHandler(log_file, encoding="utf-8")
         file_handler.setFormatter(logging.Formatter(LOG_FORMAT, LOG_DATE_FORMAT))
         file_handler.setLevel(logging.INFO)
-        logger.addHandler(file_handler)
     except OSError:  # pragma: no cover - disco de solo lectura
-        pass
+        file_handler = None
 
-    for name in ("uvicorn.error", "uvicorn"):
-        uvicorn_logger = logging.getLogger(name)
-        uvicorn_logger.setLevel(logging.WARNING)
-        if not any(isinstance(handler, RingLogHandler) for handler in uvicorn_logger.handlers):
-            uvicorn_logger.addHandler(RING_HANDLER)
-    # Evita que uvicorn duplique mensajes en la consola durante pruebas.
-    logger.propagate = False
+    for name in LOG_LOGGER_NAMES:
+        target = logging.getLogger(name)
+        is_uvicorn = name.startswith("uvicorn")
+        target.setLevel(logging.WARNING if is_uvicorn else logging.INFO)
+        RING_HANDLER.setLevel(logging.INFO)
+        if not any(isinstance(handler, RingLogHandler) for handler in target.handlers):
+            target.addHandler(RING_HANDLER)
+        if file_handler is not None and file_handler not in target.handlers:
+            target.addHandler(file_handler)
+        # Evita que uvicorn/petfood dupliquen mensajes en la consola o en la raíz.
+        target.propagate = False
     return RING_HANDLER
 
 
 def close_logging() -> None:
     """Libera los archivos de log abiertos (útil antes de eliminar directorios temporales)."""
-    logger = logging.getLogger("petfood")
-    for handler in list(logger.handlers):
-        if isinstance(handler, logging.FileHandler):
-            logger.removeHandler(handler)
-            handler.close()
+    for name in LOG_LOGGER_NAMES:
+        logger = logging.getLogger(name)
+        for handler in list(logger.handlers):
+            if isinstance(handler, logging.FileHandler):
+                logger.removeHandler(handler)
+                handler.close()
 
 
 class ApiServer:
@@ -133,23 +139,39 @@ class ApiServer:
                 return True
             self._cleanup_finished_locked()
             self.last_error = None
+            self.logger.info(
+                "Iniciando servidor API en http://%s:%s",
+                self.settings.host,
+                self.settings.port,
+            )
 
-            config = uvicorn.Config(
-                app=create_app(self.settings),
-                host=self.settings.host,
-                port=self.settings.port,
-                log_level="warning",
-                access_log=False,
-                lifespan="on",
-                loop="asyncio",
-            )
-            server = uvicorn.Server(config)
-            thread = threading.Thread(
-                target=self._run, args=(server,), name="petfood-api", daemon=True
-            )
-            self._server = server
-            self._thread = thread
-            thread.start()
+            try:
+                config = uvicorn.Config(
+                    app=create_app(self.settings),
+                    host=self.settings.host,
+                    port=self.settings.port,
+                    log_level="warning",
+                    access_log=False,
+                    lifespan="on",
+                    loop="asyncio",
+                    # En el ejecutable sin consola sys.stdout/sys.stderr son None y el
+                    # dictConfig de uvicorn falla al construir su formatter. Nuestro
+                    # setup_logging ya configura los handlers de PetFood y uvicorn.
+                    log_config=None,
+                )
+                server = uvicorn.Server(config)
+                thread = threading.Thread(
+                    target=self._run, args=(server,), name="petfood-api", daemon=True
+                )
+                self._server = server
+                self._thread = thread
+                thread.start()
+            except Exception as exc:  # noqa: BLE001 - se informa en la interfaz y el log
+                self.last_error = f"No se pudo iniciar el servidor: {type(exc).__name__}: {exc}"
+                self.logger.exception("No se pudo preparar el servidor API")
+                self._server = None
+                self._thread = None
+                return False
 
             deadline = time.monotonic() + timeout
             while time.monotonic() < deadline:

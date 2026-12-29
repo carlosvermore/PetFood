@@ -19,7 +19,7 @@ requiere Internet ni pasarelas de pago.
 | Análisis estático | Ruff 0 avisos · ESLint 0 errores · Bandit 0 hallazgos · Radon A (3,09) |
 | Dependencias | pip-audit: 0 vulnerabilidades corregibles; 1 residual de Pillow no explotable (documentada) |
 | Prueba de carga (Locust, 20 usuarios, 30 s) | 306 solicitudes, **0 fallos**, 11,8 req/s, p95 = 110 ms |
-| Artefactos | Instalador Windows (51,5 MB), ZIP portable (68,9 MB), APK Android (10,6 MB) verificados |
+| Artefactos | Instalador Windows (52,0 MB), ZIP portable (69,9 MB), APK Android (10,6 MB) verificados |
 
 Evidencias completas en [`qa/`](qa/), métricas en [`docs/metrics/README.md`](docs/metrics/README.md)
 y capturas de la app de escritorio en [`docs/evidencias/desktop/`](docs/evidencias/desktop/).

@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
+import sys
 from pathlib import Path
 
 from petfood_desktop import config
+from petfood_desktop.app import ensure_standard_streams
 from petfood_desktop.formatting import (
     admin_next_statuses,
     cents_to_input,
@@ -43,6 +46,16 @@ def test_preferences_roundtrip_and_invalid_values(tmp_path: Path):
     loaded_disabled = config.load_preferences(tmp_path)
     assert loaded_disabled.seed_demo_data is False
     assert loaded_disabled.port == config.DEFAULT_PORT
+
+
+def test_ensure_standard_streams_replaces_missing_streams(monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", None)
+        patch.setattr(sys, "stderr", None)
+        ensure_standard_streams()
+        assert sys.stdout is not None and sys.stderr is not None
+        assert sys.stdout.name == os.devnull
+        assert sys.stderr.name == os.devnull
 
 
 def test_build_settings_disables_default_admin(desktop_data_dir: Path, free_port: int):

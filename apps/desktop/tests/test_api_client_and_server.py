@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import socket
+import sys
 from pathlib import Path
 
 import httpx
@@ -210,6 +211,47 @@ def test_embedded_server_starts_serves_and_stops(desktop_settings: Settings):
     log_file = desktop_settings.log_dir / "petfood.log"
     assert log_file.is_file()
     assert any("iniciado" in line.lower() for line in RING_HANDLER.lines())
+
+
+def test_embedded_server_starts_without_console_streams(
+    desktop_settings: Settings, monkeypatch: pytest.MonkeyPatch
+):
+    """Regresión: el ejecutable de ventana no tiene sys.stdout/sys.stderr (son None)."""
+    RING_HANDLER.clear()
+    server = ApiServer(desktop_settings)
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", None)
+        patch.setattr(sys, "stderr", None)
+        started = server.start(timeout=30)
+    assert started, server.last_error
+    assert server.is_running
+    try:
+        response = httpx.get(f"{server.local_base}/api/v1/health", timeout=5)
+        assert response.status_code == 200
+    finally:
+        server.stop()
+    log_content = (desktop_settings.log_dir / "petfood.log").read_text(encoding="utf-8")
+    assert "servidor api iniciado" in log_content.lower()
+    assert any("iniciado" in line.lower() for line in RING_HANDLER.lines())
+
+
+def test_embedded_server_captures_startup_exception(
+    desktop_settings: Settings, monkeypatch: pytest.MonkeyPatch
+):
+    RING_HANDLER.clear()
+    server = ApiServer(desktop_settings)
+
+    def fail_create_app(_settings: Settings):
+        raise RuntimeError("fallo simulado de arranque")
+
+    monkeypatch.setattr("petfood_desktop.server.create_app", fail_create_app)
+    assert server.start(timeout=5) is False
+    assert server.is_running is False
+    assert server.last_error and "fallo simulado de arranque" in server.last_error
+    log_content = (desktop_settings.log_dir / "petfood.log").read_text(encoding="utf-8")
+    assert "RuntimeError" in log_content
+    assert "fallo simulado de arranque" in log_content
+    assert any("fallo simulado" in line for line in RING_HANDLER.lines())
 
 
 def test_embedded_server_reports_busy_port(desktop_settings: Settings):
