@@ -13,7 +13,7 @@ requiere Internet ni pasarelas de pago.
 | Indicador | Resultado |
 |---|---|
 | Requisitos funcionales / no funcionales | 39 / 16 implementados y verificados |
-| Pruebas automatizadas | **107 aprobadas, 0 fallidas** (34 API + 44 escritorio + 23 web + 6 Android) |
+| Pruebas automatizadas | **113 aprobadas, 0 fallidas** (39 API + 45 escritorio + 23 web + 6 Android) |
 | Prueba funcional E2E en vivo | **154 verificaciones, 0 fallidas** (API, web, pedidos, admin, respaldo) |
 | Cobertura de ramas Python (API + escritorio) | **88 %** |
 | Análisis estático | Ruff 0 avisos · ESLint 0 errores · Bandit 0 hallazgos · Radon A (3,09) |
@@ -23,6 +23,38 @@ requiere Internet ni pasarelas de pago.
 
 Evidencias completas en [`qa/`](qa/), métricas en [`docs/metrics/README.md`](docs/metrics/README.md)
 y capturas de la app de escritorio en [`docs/evidencias/desktop/`](docs/evidencias/desktop/).
+
+## Datos de demostración (incluidos por defecto)
+
+Para que el sistema muestre su funcionamiento desde el primer arranque, **la API y el instalador
+siembran datos de ejemplo** cuando la base de datos está nueva (sin clientes ni pedidos):
+
+- **5 categorías y 10 productos** con imágenes locales.
+- **3 clientes** con dirección y favoritos: Laura Gómez, Carlos Ramírez y María Fernanda López.
+- **1 empleado** de mostrador.
+- **11 pedidos** repartidos en los últimos 6 días y en todos los estados (`Pendiente`,
+  `Confirmado`, `En preparación`, `Listo`, `En camino`, `Entregado` y `Cancelado`), con pagos en
+  efectivo y transferencia, un pago pendiente y un reembolso.
+- **Movimientos de inventario** (carga inicial, compra a proveedor y movimientos por pedidos) y
+  **bitácora de auditoría** con las acciones generadas.
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador (API en desarrollo) | `admin@petfood.com` | `Admin1234!` |
+| Administrador (escritorio) | El correo y la contraseña que definas en el asistente | — |
+| Empleado demo | `empleado@petfood.com` | `Empleado1234!` |
+| Cliente demo: Laura | `laura.gomez@petfood.com` | `Cliente1234!` |
+| Cliente demo: Carlos | `carlos.ramirez@petfood.com` | `Cliente1234!` |
+| Cliente demo: María Fernanda | `maria.lopez@petfood.com` | `Cliente1234!` |
+
+Los datos demo **solo se insertan una vez y únicamente si la base no tiene clientes ni pedidos**:
+si la tienda ya tiene datos reales no se modifican. Para iniciar una tienda real sin datos de
+ejemplo:
+
+- **API:** `PETFOOD_SEED_DEMO_DATA=false` (variable de entorno) o `seed_demo_data = false` en `.env`.
+- **Escritorio:** desmarca «Incluir datos de demostración…» en el asistente de primera ejecución,
+  o edita `desktop.json` en `%LOCALAPPDATA%\PetFood` con `"seed_demo_data": false`.
+- Las pruebas automatizadas usan `seed_demo_data=False` para partir de bases limpias.
 
 ## Componentes
 
@@ -74,7 +106,8 @@ uv run uvicorn petfood_api.main:app --host 0.0.0.0 --port 8000
 - Administración web: `http://localhost:8000/admin`
 - Documentación interactiva: `http://localhost:8000/api/docs`
 - Credenciales de desarrollo: `admin@petfood.com` / `Admin1234!` (cámbialas en producción; el
-  asistente del escritorio crea un administrador propio sin credenciales por defecto)
+  asistente del escritorio crea un administrador propio sin credenciales por defecto). También se
+  crean usuarios y pedidos de demostración (ver sección anterior).
 
 ### 2. Aplicación de escritorio en desarrollo
 
@@ -83,8 +116,9 @@ uv run python -m petfood_desktop
 ```
 
 La primera vez que se abre, si no existen administradores, muestra un asistente para crear la
-tienda y la cuenta de administrador; luego inicia el servidor automáticamente (puerto 8000, o el
-siguiente libre si está ocupado). Datos en `%LOCALAPPDATA%\PetFood`.
+tienda y la cuenta de administrador (con la casilla «Incluir datos de demostración» marcada por
+defecto); luego inicia el servidor automáticamente (puerto 8000, o el siguiente libre si está
+ocupado). Datos en `%LOCALAPPDATA%\PetFood`.
 
 **Ejecutable e instalador ya construidos** (ver [`release/README.md`](release/README.md)):
 

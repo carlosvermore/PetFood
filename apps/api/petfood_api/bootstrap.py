@@ -259,8 +259,9 @@ def seed_database(
     settings: Settings,
     *,
     create_default_admin: bool = True,
+    seed_demo_data: bool = False,
 ) -> None:
-    """Crea configuracion, catalogo semilla y, opcionalmente, el administrador inicial."""
+    """Crea configuracion, catalogo semilla, administrador inicial y datos de demostracion."""
     config = db.get(StoreConfig, 1)
     if config is None:
         config = StoreConfig(
@@ -292,15 +293,26 @@ def seed_database(
     copy_seed_media(settings)
     db.commit()
 
+    if seed_demo_data:
+        from .demo import seed_demo_data as _seed_demo_data
+
+        _seed_demo_data(db, settings)
+
 
 def initialize_database(
     session_factory: sessionmaker[Session],
     settings: Settings,
     *,
     create_default_admin: bool = True,
+    seed_demo_data: bool = False,
 ) -> None:
     with session_factory() as db:
-        seed_database(db, settings, create_default_admin=create_default_admin)
+        seed_database(
+            db,
+            settings,
+            create_default_admin=create_default_admin,
+            seed_demo_data=seed_demo_data,
+        )
 
 
 def bootstrap_database(settings: Settings, *, create_default_admin: bool = True) -> None:
@@ -310,6 +322,11 @@ def bootstrap_database(settings: Settings, *, create_default_admin: bool = True)
     engine = create_database_engine(settings)
     try:
         factory = create_session_factory(engine)
-        initialize_database(factory, settings, create_default_admin=create_default_admin)
+        initialize_database(
+            factory,
+            settings,
+            create_default_admin=create_default_admin,
+            seed_demo_data=settings.seed_demo_data,
+        )
     finally:
         engine.dispose()

@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     refresh_token_days: int = 14
 
     seed_default_admin: bool = True
+    # Datos de demostracion (clientes, empleado, pedidos y movimientos) en bases nuevas.
+    # Desactivar con PETFOOD_SEED_DEMO_DATA=false en una tienda real.
+    seed_demo_data: bool = True
     default_admin_name: str = "Administrador PetFood"
     default_admin_email: str = "admin@petfood.com"
     default_admin_password: str = "Admin1234!"

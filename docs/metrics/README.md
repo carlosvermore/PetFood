@@ -8,8 +8,9 @@ ejecutadas sobre el código final y son reproducibles con `scripts/quality.ps1`.
 | Dimensión | Indicador | Valor | Meta | Estado |
 |---|---|---|---|---|
 | Funcionalidad | Requisitos funcionales implementados | 39/39 (100 %) | 100 % | Cumplido |
-| Pruebas | Pruebas automatizadas aprobadas | 107/107 (100 %) | 100 % | Cumplido |
+| Pruebas | Pruebas automatizadas aprobadas | 113/113 (100 %) | 100 % | Cumplido |
 | Funcionalidad E2E | Verificaciones funcionales en vivo | 154/154 (100 %) | 100 % | Cumplido |
+| Datos demo | Semilla en bases nuevas | 3 clientes · 1 empleado · 11 pedidos | — | Cumplido |
 | Cobertura | Cobertura de ramas API + escritorio | **88 %** | ≥ 80 % | Cumplido |
 | Estático | Hallazgos Ruff + ESLint + Bandit | 0 | 0 | Cumplido |
 | Seguridad | Vulnerabilidades corregibles (pip-audit) | 0 (+1 residual no explotable) | 0 | Cumplido con salvedad |
@@ -24,11 +25,11 @@ ejecutadas sobre el código final y son reproducibles con `scripts/quality.ps1`.
 
 | Suite | Archivos / pruebas | Aprobadas | Tiempo | Evidencia |
 |---|---|---|---|---|
-| pytest API | `test_health_catalog.py` (8), `test_auth.py` (7), `test_admin_catalog.py` (6), `test_orders.py` (10), `test_customer.py` (3) | 34/34 | ~65 s | `qa/pytest-report.html` |
-| pytest escritorio | `test_config_and_formatting.py` (9), `test_bootstrap_and_backups.py` (7), `test_api_client_and_server.py` (10), `test_ui_pages.py` (10), `test_ui_shell.py` (8) | 44/44 | ~80 s | `qa/pytest-report.html` |
+| pytest API | `test_health_catalog.py` (8), `test_auth.py` (7), `test_admin_catalog.py` (6), `test_orders.py` (10), `test_customer.py` (3), `test_demo_data.py` (5) | 39/39 | ~80 s | `qa/pytest-report.html` |
+| pytest escritorio | `test_config_and_formatting.py` (9), `test_bootstrap_and_backups.py` (7), `test_api_client_and_server.py` (11), `test_ui_pages.py` (10), `test_ui_shell.py` (8) | 45/45 | ~80 s | `qa/pytest-report.html` |
 | Vitest web | `format.test.ts` (12), `api.test.ts` (5), `CartContext.test.tsx` (4), `Login.test.tsx` (2) | 23/23 | ~4 s | `qa/web-tests.txt` |
 | JUnit Android | `FormattingTest.kt` (6) | 6/6 | ~1 min | `qa/mobile-unit-tests.xml` |
-| **Total** | **107 pruebas** | **107 (100 %)** | ~2,5 min | — |
+| **Total** | **113 pruebas** | **113 (100 %)** | ~3 min | — |
 | E2E funcional en vivo | `scripts/qa_e2e.py` (bloques A–H) | 154/154 verificaciones | ~1 min | `qa/qa-funcional-e2e.txt` |
 
 ### Cobertura Python por módulo (ramas, extracto)
@@ -43,12 +44,13 @@ ejecutadas sobre el código final y son reproducibles con `scripts/quality.ps1`.
 | `apps/api/petfood_api/routers/customer.py` | 97 % |
 | `apps/api/petfood_api/routers/auth.py` | 91 % |
 | `apps/api/petfood_api/schemas.py` | 91 % |
+| `apps/api/petfood_api/demo.py` | 92 % |
 | `apps/desktop/.../bootstrap.py` | 98 % |
 | `apps/desktop/.../orders_page.py` | 95 % |
 | `apps/desktop/.../settings_page.py` | 90 % |
 | `apps/desktop/.../main_window.py` | 88 % |
 | `apps/desktop/.../backups.py` | 91 % |
-| **Total combinado (6 233 sentencias, 1 110 ramas)** | **88 %** |
+| **Total combinado (6 403 sentencias, 1 172 ramas)** | **88 %** |
 
 Los módulos con menor cobertura son `app.py` de escritorio (37 %, punto de entrada con arranque de
 Qt difícil de automatizar sin interfaz interactiva), `widgets.py` (75 %, helpers visuales) y
@@ -124,12 +126,12 @@ Evidencia: `qa/locust-report.html`, `qa/locust_stats.csv`, `qa/locust_failures.c
 | Requisitos funcionales / no funcionales | 39 / 16 |
 | Reglas de negocio | 13 |
 | Casos de uso | 13 |
-| Decisiones de arquitectura (ADR) | 10 |
+| Decisiones de arquitectura (ADR) | 11 |
 | Defectos/no conformidades detectados y corregidos | 7 (todos cerrados) |
 | Densidad de defectos | ≈ 0,26 por KLOC (7 / 26,4 KLOC) |
 | Cobertura de requisitos por pruebas | 39/39 RF (100 %) |
 | Eslabones de trazabilidad requisito → prueba | 16 filas en matriz (todos los RF cubiertos) |
-| Pruebas por RF (promedio) | ≈ 2,7 (107/39) |
+| Pruebas por RF (promedio) | ≈ 2,9 (113/39) |
 
 > La densidad de defectos es baja porque las pruebas y el análisis estático se ejecutaron de forma
 > incremental; los 7 defectos corresponden a los hallazgos registrados en las no conformidades

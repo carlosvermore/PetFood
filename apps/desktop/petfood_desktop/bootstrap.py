@@ -44,7 +44,9 @@ def prepare_database(settings: Settings) -> None:
     engine = create_database_engine(settings)
     try:
         factory = create_session_factory(engine)
-        initialize_database(factory, settings, create_default_admin=False)
+        # El administrador se crea en el asistente y los datos de demostracion se siembran
+        # despues, cuando la API inicia con el administrador ya existente.
+        initialize_database(factory, settings, create_default_admin=False, seed_demo_data=False)
     finally:
         engine.dispose()
 

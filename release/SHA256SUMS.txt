@@ -1,3 +1,3 @@
-6cdeda3691e7782326f58b70a321b1282d12d210a69c7305cbf19d3df2e5caac *PetFoodHub-Setup-1.0.0-windows-x64.exe
-f6420d3a44e6a1c0720baa596db2e78e85d8360a1e1c15bfb970446e58f6196a *PetFoodHub-1.0.0-windows-x64-portable.zip
+f099ec5e266c05be1b0faef2a1eabfc2b9729933e253ed31bb6eba5d9956cf49 *PetFoodHub-Setup-1.0.0-windows-x64.exe
+1a72b20048f8c75a822547d50a925fccb8f331c88a8c85df26b34379f0a8d774 *PetFoodHub-1.0.0-windows-x64-portable.zip
 5d45d1451324dabbb60e4e681e306b269a64dff058ad051c7aba86f5d7533581 *PetFood-1.0.0-android-debug.apk

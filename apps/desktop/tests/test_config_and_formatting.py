@@ -36,16 +36,31 @@ def test_preferences_roundtrip_and_invalid_values(tmp_path: Path):
     broken.write_text(json.dumps({"port": 70000}), encoding="utf-8")
     assert config.load_preferences(tmp_path).port == config.DEFAULT_PORT
 
+    # Los datos de demostracion se incluyen por defecto y pueden desactivarse
+    assert config.DesktopPreferences().seed_demo_data is True
+    assert config.load_preferences(tmp_path).seed_demo_data is True
+    broken.write_text(json.dumps({"seed_demo_data": False}), encoding="utf-8")
+    loaded_disabled = config.load_preferences(tmp_path)
+    assert loaded_disabled.seed_demo_data is False
+    assert loaded_disabled.port == config.DEFAULT_PORT
+
 
 def test_build_settings_disables_default_admin(desktop_data_dir: Path, free_port: int):
     prefs = config.DesktopPreferences(host="127.0.0.1", port=free_port)
     config.save_preferences(desktop_data_dir, prefs)
     settings = config.build_settings(desktop_data_dir)
     assert settings.seed_default_admin is False
+    assert settings.seed_demo_data is True
     assert settings.host == "127.0.0.1"
     assert settings.port == free_port
     assert settings.data_dir == desktop_data_dir
     assert config.local_url(free_port) == f"http://127.0.0.1:{free_port}"
+
+    config.save_preferences(
+        desktop_data_dir,
+        config.DesktopPreferences(host="127.0.0.1", port=free_port, seed_demo_data=False),
+    )
+    assert config.build_settings(desktop_data_dir).seed_demo_data is False
 
 
 def test_port_helpers_detect_occupied_ports():

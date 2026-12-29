@@ -196,6 +196,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             application.state.session_factory,
             settings,
             create_default_admin=settings.seed_default_admin,
+            seed_demo_data=settings.seed_demo_data,
         )
         logger.info("PetFood API iniciada (datos en %s)", settings.data_dir)
         yield

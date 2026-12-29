@@ -200,3 +200,31 @@ versionan en `qa/` y `docs/evidencias/`.
   ante regresiones.
 - (−) Los reportes HTML/CSV incrementan el tamaño del repositorio (se excluyen artefactos pesados
   de compilación y `node_modules`).
+
+---
+
+## ADR-011 · Datos de demostración por defecto en bases nuevas
+
+**Estado:** Aceptada
+
+**Contexto.** Un evaluador que instala PetFood Hub o levanta la API por primera vez necesita ver el
+sistema «en funcionamiento» (tablero con ventas, pedidos en distintos estados, clientes,
+inventario y auditoría) sin tener que crear manualmente decenas de registros. Una tienda real,
+en cambio, no debe recibir datos ficticios.
+
+**Decisión.** La configuración `seed_demo_data` es `True` por defecto. Al inicializar una base sin
+clientes ni pedidos, `petfood_api/demo.py` crea 3 clientes con dirección y favoritos, 1 empleado,
+11 pedidos repartidos en los últimos 6 días y en todos los estados (incluido un reembolso),
+movimientos de inventario y registros de auditoría. La siembra reutiliza los servicios reales de
+pedidos y luego ajusta fechas para el gráfico semanal; es idempotente y se omite si ya existe
+actividad. Puede desactivarse con `PETFOOD_SEED_DEMO_DATA=false` (API) o desmarcando la casilla
+«Incluir datos de demostración» del asistente (escritorio, persistida en `desktop.json`). Las
+pruebas automatizadas usan `seed_demo_data=False` para partir de bases limpias.
+
+**Consecuencias.**
+- (+) El instalador y la API muestran un sistema poblado y coherente desde el primer arranque;
+  el evaluador puede iniciar sesión como cliente o empleado demo sin crear datos.
+- (+) No contamina tiendas reales: solo aplica a bases sin clientes ni pedidos y es fácil de
+  desactivar; el administrador siempre se crea en el asistente (sin credenciales por defecto).
+- (−) Si un comerciante usa los datos demo en producción, las cuentas demo tienen contraseñas
+  conocidas; se documenta desactivarlas o iniciar sin datos demo (riesgo R-18 de ISO 27001).

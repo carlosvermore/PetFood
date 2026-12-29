@@ -231,6 +231,7 @@ def main() -> int:
             port=port,
             environment="test",
             seed_default_admin=False,
+            seed_demo_data=False,
         )
         prepare_database(settings)
         create_first_admin(

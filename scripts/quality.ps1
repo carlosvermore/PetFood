@@ -44,7 +44,8 @@ if (-not $SkipTests) {
             --cov-report=term-missing `
             --cov-report=xml:qa/coverage/coverage.xml `
             --cov-report=html:qa/coverage/html `
-            --html=qa/pytest-report.html --self-contained-html
+            --html=qa/pytest-report.html --self-contained-html 2>&1 |
+            Tee-Object -FilePath qa/pytest-consola.txt
     }
 }
 

@@ -41,6 +41,7 @@ def desktop_settings(desktop_data_dir: Path, free_port: int) -> Settings:
         port=free_port,
         environment="test",
         seed_default_admin=False,
+        seed_demo_data=False,
     )
     prepare_database(settings)
     create_first_admin(
@@ -62,6 +63,7 @@ def uninitialized_settings(tmp_path: Path, free_port: int) -> Settings:
         port=free_port,
         environment="test",
         seed_default_admin=False,
+        seed_demo_data=False,
     )
     prepare_database(settings)
     return settings

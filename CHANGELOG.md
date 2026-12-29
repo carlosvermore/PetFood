@@ -26,9 +26,15 @@ métricas, instaladores y automatización de calidad.
     movimientos trazables, clientes, usuarios internos, configuración de la tienda, reporte CSV de
     ventas y bitácora de auditoría.
   - Datos semilla: 5 categorías, 10 productos, imágenes locales y configuración en COP sin decimales.
+  - Datos de demostración activados por defecto en bases nuevas (`seed_demo_data=True`,
+    desactivable con `PETFOOD_SEED_DEMO_DATA=false`): 3 clientes con dirección y favoritos,
+    1 empleado, 11 pedidos repartidos en los últimos 6 días y en todos los estados, un reembolso,
+    movimientos de inventario y bitácora de auditoría. La siembra es idempotente y solo ocurre si
+    no existen clientes ni pedidos.
   - Servido de la web compilada (SPA) y de los medios desde la misma URL; OpenAPI/Swagger local.
 - **Aplicación de escritorio (`apps/desktop`, PySide6)**: PetFood Hub.
-  - Asistente de primera ejecución para crear la tienda y el administrador inicial.
+  - Asistente de primera ejecución para crear la tienda y el administrador inicial, con casilla
+    «Incluir datos de demostración» marcada por defecto (configurable en `desktop.json`).
   - Servidor API embebido (uvicorn en hilo) con inicio/detención/reinicio, dirección LAN, código QR,
     copia de URL, apertura de la tienda web y registro de actividad.
   - Respaldos ZIP (base SQLite + medios) con verificación de integridad, restauración transaccional
@@ -49,7 +55,8 @@ métricas, instaladores y automatización de calidad.
   - Cliente HTTP OkHttp con renovación de tokens y manejo de errores en español.
   - Pruebas unitarias JVM para formato de moneda, normalización de URL y máquina de estados.
 - **Calidad y documentación**.
-  - 78 pruebas automatizadas (34 API + 44 escritorio) con cobertura combinada del 88 %.
+  - 113 pruebas automatizadas (39 API + 45 escritorio + 23 web + 6 Android) con cobertura
+    combinada del 88 %.
   - 23 pruebas web y pruebas unitarias Android; análisis estático con Ruff, ESLint, Bandit y Radon.
   - Prueba de carga con Locust (20 usuarios, 306 solicitudes, 0 fallos) y auditoría de dependencias
     con pip-audit.

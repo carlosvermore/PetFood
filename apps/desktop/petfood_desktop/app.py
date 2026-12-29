@@ -91,6 +91,10 @@ def main(argv: list[str] | None = None) -> int:
         if wizard.exec() != QDialog.DialogCode.Accepted or wizard.credentials is None:
             return 0
         credentials = wizard.credentials
+        # La eleccion sobre los datos de demostracion se guarda para los proximos inicios.
+        prefs.seed_demo_data = bool(wizard.seed_demo_check.isChecked())
+        save_preferences(settings.data_dir, prefs)
+        settings = build_settings(settings.data_dir, prefs)
 
     server = ApiServer(settings)
     window = MainWindow(settings, server, auto_start=False)

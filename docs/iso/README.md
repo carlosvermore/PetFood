@@ -30,7 +30,8 @@ flowchart LR
 |---|---|---|
 | Requisitos funcionales implementados | 39 / 39 (100 %) | `docs/requisitos.md` |
 | Requisitos no funcionales verificados | 16 / 16 | `docs/iso/iso-25010.md` |
-| Pruebas automatizadas Python (API + escritorio) | 78 aprobadas, 0 fallidas | `qa/pytest-report.html` |
+| Pruebas automatizadas Python (API + escritorio) | 84 aprobadas, 0 fallidas | `qa/pytest-report.html` |
+| Datos de demostración por defecto | 3 clientes, 1 empleado y 11 pedidos; semilla idempotente solo en bases nuevas | `qa/pytest-report.html` (`test_demo_data.py`) |
 | Cobertura combinada (ramas) | 88 % | `qa/coverage/index.html`, `qa/coverage/coverage.xml` |
 | Pruebas web | 23 aprobadas | `qa/web-tests.txt` |
 | Pruebas unitarias Android | 6 aprobadas | `qa/mobile-unit-tests.xml` |

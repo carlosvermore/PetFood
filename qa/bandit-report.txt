@@ -1,22 +1,41 @@
-Run started:2026-12-29 00:20:11.764576+00:00
+Run started:2026-12-29 00:35:51.173078+00:00
 
 Test results:
-	No issues identified.
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Cliente1234!'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: apps/api/petfood_api\demo.py:48:25
+47	DEMO_MARKER_EMAIL = "laura.gomez@petfood.com"
+48	DEMO_CUSTOMER_PASSWORD = "Cliente1234!"
+49	DEMO_STAFF_PASSWORD = "Empleado1234!"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Empleado1234!'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: apps/api/petfood_api\demo.py:49:22
+48	DEMO_CUSTOMER_PASSWORD = "Cliente1234!"
+49	DEMO_STAFF_PASSWORD = "Empleado1234!"
+50	
+
+--------------------------------------------------
 
 Code scanned:
-	Total lines of code: 9632
+	Total lines of code: 10125
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 2
 
 Run metrics:
 	Total issues (by severity):
 		Undefined: 0
-		Low: 0
+		Low: 2
 		Medium: 0
 		High: 0
 	Total issues (by confidence):
 		Undefined: 0
 		Low: 0
-		Medium: 0
+		Medium: 2
 		High: 0
 Files skipped (0):

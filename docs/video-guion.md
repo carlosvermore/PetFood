@@ -13,6 +13,9 @@
       video conviene una base fija demo con `%LOCALAPPDATA%\PetFood` o `--data-dir`).
 - [ ] Tener listos los artefactos: `release/PetFoodHub-Setup-1.0.0-windows-x64.exe`,
       `release/PetFood-1.0.0-android-debug.apk`.
+- [ ] Si instalas desde cero para el video, deja marcada la casilla «Incluir datos de
+      demostración» del asistente: el tablero, los pedidos y el inventario aparecerán poblados
+      (3 clientes, 1 empleado y 11 pedidos de ejemplo).
 - [ ] Abrir en pestañas: tienda web (`http://127.0.0.1:8000/`), panel web (`/admin`), Swagger
       (`/api/docs`), `qa/pytest-report.html`, `qa/coverage/html/index.html`,
       `qa/locust-report.html`, `docs/uml/README.md`.
@@ -132,12 +135,12 @@ PetFood Hub, API en `:8000`, web y app Android en la LAN.
 
 **En pantalla:** alternar rápidamente entre reportes abiertos en el navegador.
 
-1. `qa/pytest-report.html` y terminal (o `qa/pytest-consola.txt`): «78 pruebas de Python
-   aprobadas, 34 de API y 44 de escritorio con interfaz Qt real».
+1. `qa/pytest-report.html` y terminal (o `qa/pytest-consola.txt`): «84 pruebas de Python
+   aprobadas, 39 de API y 45 de escritorio con interfaz Qt real».
 2. `qa/coverage/html/index.html`: «cobertura de ramas del 88 %; pedidos, catálogo e inventario
    superan el 94 %».
 3. `qa/web-tests.txt` y `qa/mobile-unit-tests.xml`: «23 pruebas web y 6 unitarias Android, para
-   un total de 107 pruebas automatizadas sin fallos».
+   un total de 113 pruebas automatizadas sin fallos, más 154 verificaciones funcionales E2E».
 4. `qa/locust-report.html`: «prueba de carga con 20 usuarios concurrentes: 306 solicitudes, cero
    errores, percentil 95 de 110 milisegundos».
 5. `qa/bandit-report.txt`, `qa/pip-audit.txt`, `qa/radon-cc.txt` (o tabla de métricas en
@@ -146,11 +149,11 @@ PetFood Hub, API en `:8000`, web y app Android en la LAN.
 6. Diapositiva con el mapeo ISO (9001, 27001, 25010, 29119) y el enlace a `docs/`.
 
 **Narración sugerida:**
-> «La calidad se verifica con evidencia reproducible: 107 pruebas automatizadas aprobadas,
+> «La calidad se verifica con evidencia reproducible: 113 pruebas automatizadas aprobadas,
 > cobertura de ramas del 88 %, análisis estático sin hallazgos de seguridad, complejidad promedio
 > A y una prueba de carga con cero errores y 110 milisegundos en el percentil 95. El proceso está
 > documentado según ISO 9001, con siete no conformidades detectadas y cerradas; ISO 27001, con
-> matriz de 17 riesgos y controles; ISO 25010, con evaluación por característica; y 29119, con
+> matriz de 18 riesgos y controles; ISO 25010, con evaluación por característica; y 29119, con
 > plan y matriz de trazabilidad. Todo se regenera con un script y un pipeline de integración
 > continua.»
 

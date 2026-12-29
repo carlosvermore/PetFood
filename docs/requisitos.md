@@ -39,6 +39,14 @@ mascotas que opera en una red local (Wi-Fi/LAN), sin pasarela de pago en línea.
 - Publicación en Google Play Store y firma de producción de la app Android.
 - Cifrado TLS en la red local (riesgo aceptado y documentado).
 
+**Datos de demostración (fuera del alcance funcional del negocio).** Para mostrar el
+funcionamiento desde el primer inicio, la API y el instalador incluyen por defecto
+datos de ejemplo en bases nuevas (sin clientes ni pedidos): 3 clientes con dirección y favoritos,
+1 empleado, 11 pedidos en todos los estados, movimientos de inventario y auditoría. La siembra es
+idempotente, nunca modifica una tienda con actividad real y puede desactivarse con
+`PETFOOD_SEED_DEMO_DATA=false` (API) o desmarcando la casilla del asistente (escritorio). No se
+considera un requisito funcional del negocio sino una ayuda de demostración y pruebas.
+
 ### 1.3 Definiciones
 
 | Término | Significado |
@@ -253,7 +261,7 @@ flowchart LR
 | `routers/customer.py`, `services/orders.py` | RF-10 a RF-17 | `apps/api/tests/test_orders.py`, `test_customer.py` |
 | `routers/admin_catalog.py` | RF-21 a RF-25 | `apps/api/tests/test_admin_catalog.py` |
 | `routers/admin_orders.py`, `admin_system.py` | RF-18 a RF-20, RF-26 a RF-31 | `test_admin_catalog.py`, `test_orders.py`, `test_customer.py` |
-| `apps/desktop/petfood_desktop/*` | RF-32 a RF-36, RNF-11, RNF-13 | `apps/desktop/tests/` (44 pruebas) |
+| `apps/desktop/petfood_desktop/*` | RF-32 a RF-36, RNF-11, RNF-13 | `apps/desktop/tests/` (45 pruebas) |
 | `apps/web/src/*` | RF-01 a RF-36 (interfaz) | `apps/web/src/**/*.test.ts(x)` (23 pruebas) |
 | `apps/mobile/app/src/*` | RF-37 a RF-39 | `FormattingTest` + compilación lint/APK |
 

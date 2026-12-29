@@ -28,6 +28,7 @@ class DesktopPreferences:
     port: int = DEFAULT_PORT
     auto_start_server: bool = True
     environment: str = "production"
+    seed_demo_data: bool = True
 
     @classmethod
     def from_dict(cls, data: dict) -> DesktopPreferences:
@@ -44,6 +45,7 @@ class DesktopPreferences:
             port=port,
             auto_start_server=bool(data.get("auto_start_server", True)),
             environment=str(data.get("environment") or "production"),
+            seed_demo_data=bool(data.get("seed_demo_data", True)),
         )
 
 
@@ -93,6 +95,7 @@ def build_settings(data_dir: Path, prefs: DesktopPreferences | None = None) -> S
         port=prefs.port,
         environment=prefs.environment,
         seed_default_admin=False,
+        seed_demo_data=prefs.seed_demo_data,
         web_dir=web_dir,
     )
 

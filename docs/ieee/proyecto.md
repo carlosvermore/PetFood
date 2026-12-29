@@ -21,7 +21,8 @@ ISO/IEC 25010 (calidad del producto) e ISO/IEC/IEEE 29119 (pruebas). La solució
 requisitos funcionales y 16 no funcionales, autenticación con Argon2id y tokens JWT/refresh
 revocables, una máquina de estados de pedidos con control de stock atómico e idempotencia, respaldo
 y restauración verificable de la base, y artefactos instalables para Windows y Android. La
-verificación incluyó 107 pruebas automatizadas (100 % aprobadas), una cobertura combinada de ramas
+verificación incluyó 113 pruebas automatizadas (100 % aprobadas), 154 verificaciones funcionales
+E2E, una cobertura combinada de ramas
 del 88 %, análisis estático sin hallazgos de seguridad, una prueba de carga con 20 usuarios
 concurrentes y 306 solicitudes sin errores (p95 = 110 ms), y pruebas de instalación, ejecución y
 desinstalación del instalador. Los resultados muestran que es viable entregar una solución
@@ -89,7 +90,7 @@ correctivas y una revisión de dirección simulada (véase [`docs/iso/iso-9001.m
 ### B. Seguridad de la información: ISO/IEC 27001
 
 ISO/IEC 27001:2022 [2] define un sistema de gestión de seguridad de la información (SGSI) basado
-en riesgos. Para PetFood se elaboró un inventario de 10 activos, una matriz de 17 riesgos con
+en riesgos. Para PetFood se elaboró un inventario de 10 activos, una matriz de 18 riesgos con
 probabilidad e impacto, y un mapeo de controles del Anexo A. Entre las prácticas adoptadas están el
 almacenamiento de contraseñas con Argon2id [3], tokens de acceso JWT de corta duración con refresh
 tokens opacos rotados y revocables [4], control de acceso basado en roles, validación estricta de
@@ -111,7 +112,7 @@ vulnerabilidades, tamaño de artefactos), tal como se detalla en
 ISO/IEC/IEEE 29119 [7] estructura las pruebas en procesos organizacionales, de gestión y dinámicos,
 con énfasis en la trazabilidad, el diseño basado en riesgo y la documentación de resultados. IEEE
 29148 [8] orienta la especificación de requisitos. PetFood sigue estas ideas con un plan de pruebas
-([`docs/qa/plan-de-pruebas.md`](../qa/plan-de-pruebas.md)), 107 pruebas automatizadas, técnicas de
+([`docs/qa/plan-de-pruebas.md`](../qa/plan-de-pruebas.md)), 113 pruebas automatizadas, técnicas de
 partición de equivalencia, valores límite, transición de estados y conjetura de errores, y
 evidencias generadas por herramientas.
 
@@ -160,9 +161,9 @@ no conformidades.
 | Semana | Actividad | Entregables verificables |
 |---|---|---|
 | 1 | Requisitos, arquitectura, modelo de datos, ADR, API base | `requisitos.md`, `uml/`, `adr/`, migración inicial + seed |
-| 2 | Autenticación, catálogo, pedidos, inventario, auditoría, pruebas | API v1, 34 pruebas de integración |
+| 2 | Autenticación, catálogo, pedidos, inventario, auditoría, datos demo, pruebas | API v1, 39 pruebas de integración |
 | 3 | Tienda web y panel administrativo | Build React servido por la API, 23 pruebas Vitest |
-| 4 | PetFood Hub (escritorio): servidor, asistente, respaldos, páginas | 44 pruebas de escritorio, capturas |
+| 4 | PetFood Hub (escritorio): servidor, asistente, respaldos, páginas y datos demo | 45 pruebas de escritorio, capturas |
 | 5 | App Android Compose | APK depurado, 6 pruebas unitarias, lint |
 | 6 | Empaquetado, documentación ISO/QA, métricas, video | Instalador `.exe`, ZIP portable, APK, documentos, checksums |
 
@@ -278,7 +279,7 @@ stateDiagram-v2
 
 ### E. Seguridad y decisiones de arquitectura
 
-Las decisiones se documentan en 10 ADR
+Las decisiones se documentan en 11 ADR
 ([`docs/adr/README.md`](../adr/README.md)). Las más relevantes son: backend Python/SQLite (ADR-001),
 dinero en unidades menores (ADR-002), escritorio como anfitrión (ADR-003), autenticación JWT corta
 + refresh opaco revocable (ADR-004), HTTP en LAN como riesgo aceptado (ADR-005), web estática con
@@ -349,6 +350,17 @@ def create_order(db: Session, user: User, payload: OrderCreate, settings: Settin
 una imagen válida, rechaza más de 25 megapíxeles, aplica orientación EXIF, convierte a RGB y
 redimensiona a 1200 px como máximo, guardando un JPEG optimizado con nombre UUID.
 
+**Datos de demostración.** Para que la tienda muestre su funcionamiento desde el primer inicio, la
+API (`seed_demo_data=True` por defecto) y el asistente del instalador siembran datos de ejemplo
+sobre bases nuevas: 3 clientes con dirección y favoritos, 1 empleado, 11 pedidos distribuidos en
+los últimos seis días y en todos los estados de la máquina de estados, un reembolso, movimientos
+de inventario y registros de auditoría. La siembra se apoya en los servicios reales de pedidos
+(`create_order`, `transition_order`, `mark_order_paid`, `cancel_order_by_customer`) y luego ajusta
+las fechas para alimentar el gráfico semanal; es idempotente y se omite si ya existen clientes o
+pedidos, de modo que no interfiere con una tienda real. Puede desactivarse con
+`PETFOOD_SEED_DEMO_DATA=false` (API) o desmarcando la casilla correspondiente en el asistente
+(escritorio).
+
 ### B. PetFood Hub (escritorio)
 
 La aplicación PySide6 se organiza en capas: `config.py` (rutas, preferencias, IP LAN, QR),
@@ -401,11 +413,11 @@ operan la interfaz con pytest-qt en modo `offscreen`.
 
 | Suite | Herramienta | Ejecutadas | Aprobadas | Fallidas |
 |---|---|---|---|---|
-| API (integración) | pytest + TestClient | 34 | 34 | 0 |
-| Escritorio (lógica + UI) | pytest + pytest-qt | 44 | 44 | 0 |
+| API (integración) | pytest + TestClient | 39 | 39 | 0 |
+| Escritorio (lógica + UI) | pytest + pytest-qt | 45 | 45 | 0 |
 | Web | Vitest + Testing Library | 23 | 23 | 0 |
 | Android | JUnit 4 | 6 | 6 | 0 |
-| **Total** | | **107** | **107** | **0** |
+| **Total** | | **113** | **113** | **0** |
 
 Como complemento de aceptación se ejecutó una **prueba funcional E2E en vivo**
 (`scripts/qa_e2e.py`) contra una instancia real temporal: 154 verificaciones sobre la SPA servida,
@@ -523,7 +535,8 @@ pruebas unitarias en cada lenguaje.
 PetFood demuestra que es posible construir, en un plazo académico de seis semanas, un sistema
 multiplataforma completo para una tienda de mascotas que opera en red local, con calidad medida y
 evidencia reproducible. Se implementaron 39 requisitos funcionales y 16 no funcionales, se
-obtuvieron 107 pruebas automatizadas aprobadas, 88 % de cobertura de ramas, cero hallazgos de
+obtuvieron 113 pruebas automatizadas aprobadas, 154 verificaciones funcionales E2E sin fallos, 88 %
+de cobertura de ramas, cero hallazgos de
 seguridad estática, un desempeño de 110 ms en el percentil 95 con 20 usuarios concurrentes y
 artefactos instalables verificados para Windows y Android. El enfoque ISO 9001/27001/25010/29119
 aportó estructura: requisitos trazables, riesgos explícitos, métricas objetivas y un proceso de

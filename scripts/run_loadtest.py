@@ -38,6 +38,7 @@ def main() -> int:
             port=port,
             environment="test",
             seed_default_admin=False,
+            seed_demo_data=False,  # la prueba de carga crea sus propios usuarios y pedidos
         )
         prepare_database(settings)
         create_first_admin(

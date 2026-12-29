@@ -10,7 +10,7 @@ import httpx
 import pytest
 from petfood_api.config import Settings
 from petfood_desktop.api_client import ApiClientError, DesktopApi
-from petfood_desktop.bootstrap import create_first_admin
+from petfood_desktop.bootstrap import create_first_admin, get_setup_state
 from petfood_desktop.server import RING_HANDLER, ApiServer, setup_logging
 
 ADMIN_USER = {
@@ -297,3 +297,69 @@ def test_first_run_settings_requires_admin_creation(uninitialized_settings: Sett
             api.close()
     finally:
         server.stop()
+
+
+def test_first_run_with_demo_data_shows_showcase_content(uninitialized_settings: Settings):
+    # Antes de crear el administrador la base solo tiene catalogo (sin clientes ni pedidos)
+    assert get_setup_state(uninitialized_settings)["user_count"] == 0
+    create_first_admin(
+        uninitialized_settings,
+        name="Dueña PetFood",
+        email="duena@petfood.com",
+        password="Dueña1234!",
+        store_name="PetFood",
+    )
+    demo_settings = uninitialized_settings.model_copy(update={"seed_demo_data": True})
+    server = ApiServer(demo_settings)
+    assert server.start(timeout=40), server.last_error
+    try:
+        api = DesktopApi(server.local_base)
+        try:
+            api.login("duena@petfood.com", "Dueña1234!")
+            dash = api.get("/admin/dashboard")
+            assert dash["orders_total"] == 11
+            assert dash["orders_open"] == 5
+            assert dash["customers_count"] == 3
+            assert dash["low_stock_count"] == 1
+            assert dash["revenue_today_cents"] == 102700
+            orders = api.get("/admin/orders", {"limit": 50})
+            assert len(orders) == 11
+            assert {order["status"] for order in orders} == {
+                "PENDING",
+                "CONFIRMED",
+                "PREPARING",
+                "READY",
+                "OUT_FOR_DELIVERY",
+                "DELIVERED",
+                "CANCELLED",
+            }
+            customers = api.get("/admin/customers")
+            assert {customer["email"] for customer in customers} == {
+                "laura.gomez@petfood.com",
+                "carlos.ramirez@petfood.com",
+                "maria.lopez@petfood.com",
+            }
+        finally:
+            api.close()
+        customer_api = DesktopApi(server.local_base)
+        try:
+            customer = customer_api.login("laura.gomez@petfood.com", "Cliente1234!")
+            assert customer["role"] == "CUSTOMER"
+            assert len(customer_api.get("/orders")) == 4
+        finally:
+            customer_api.close()
+    finally:
+        server.stop()
+
+    # Reiniciar el servidor no duplica los datos de demostracion
+    server2 = ApiServer(demo_settings)
+    assert server2.start(timeout=40), server2.last_error
+    try:
+        api = DesktopApi(server2.local_base)
+        try:
+            api.login("duena@petfood.com", "Dueña1234!")
+            assert api.get("/admin/dashboard")["orders_total"] == 11
+        finally:
+            api.close()
+    finally:
+        server2.stop()

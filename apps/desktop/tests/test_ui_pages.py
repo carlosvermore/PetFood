@@ -703,5 +703,7 @@ def test_prepare_runtime_creates_default_preferences(tmp_path: Path):
     settings, prefs = prepare_runtime(tmp_path / "nuevo")
     assert settings.data_dir == tmp_path / "nuevo"
     assert settings.seed_default_admin is False
+    assert prefs.seed_demo_data is True
+    assert settings.seed_demo_data is True
     assert (settings.data_dir / "desktop.json").is_file()
     assert 1 <= prefs.port <= 65535

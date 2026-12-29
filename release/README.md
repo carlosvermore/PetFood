@@ -36,11 +36,27 @@ Todos los artefactos fueron generados el **2026-12-28** a partir del código de 
    usuario en `%LOCALAPPDATA%\Programs\PetFoodHub`, sin permisos de administrador).
 2. Abrir **PetFood Hub** desde el menú Inicio (o el acceso directo del escritorio si se marcó).
 3. **Primer inicio:** aparece el asistente para crear la tienda (nombre), el administrador (nombre,
-   correo y contraseña) y deja el servidor iniciado automáticamente.
+   correo y contraseña) y deja el servidor iniciado automáticamente. La casilla **«Incluir datos
+   de demostración»** viene marcada por defecto: crea 3 clientes, 1 empleado, 11 pedidos en todos
+   los estados, movimientos de inventario y favoritos para que el tablero, la bandeja de pedidos y
+   la tienda muestren información de inmediato. Desmárcala si prefieres una tienda vacía.
 4. En la sección **Servidor** verifica la dirección LAN (`http://<IP-del-PC>:8000`) y el código QR.
    Los clientes pueden abrir la tienda en el navegador o instalar el APK y pegar esa dirección.
 5. En el navegador del mismo PC: `http://127.0.0.1:8000/` (tienda), `/admin` (administración web)
    y `/api/docs` (Swagger local).
+
+**Credenciales de los datos de demostración** (si se incluyeron):
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Empleado | `empleado@petfood.com` | `Empleado1234!` |
+| Cliente (Laura) | `laura.gomez@petfood.com` | `Cliente1234!` |
+| Cliente (Carlos) | `carlos.ramirez@petfood.com` | `Cliente1234!` |
+| Cliente (María Fernanda) | `maria.lopez@petfood.com` | `Cliente1234!` |
+
+El administrador es la cuenta que creaste en el asistente. Los datos demo solo se siembran en
+bases nuevas (sin clientes ni pedidos) y una sola vez. Para desactivarlos en próximos inicios
+edita `desktop.json` en `%LOCALAPPDATA%\PetFood` y coloca `"seed_demo_data": false`.
 
 **Datos del usuario:** `%LOCALAPPDATA%\PetFood\` contiene `petfood.db`, `media/`, `logs/`,
 `backups/`, `desktop.json` y `.jwt_secret`. Desinstalar PetFood Hub **no** borra esta carpeta.
@@ -74,10 +90,12 @@ Get-Content release\SHA256SUMS.txt
 
 1. `http://127.0.0.1:8000/api/v1/health` responde `{"status":"ok","app":"PetFood API",...}`.
 2. `http://127.0.0.1:8000/` muestra la tienda PetFood con 5 categorías y 10 productos con imagen.
-3. Iniciar sesión como administrador en el escritorio y crear un pedido desde la web o instalar el
-   APK y crearlo desde el celular.
-4. En el escritorio, **Pedidos** muestra el pedido en `Pendiente`; avanzarlo hasta `Entregado` y
-   verificar que el stock disminuye y el pago pasa a `Pagado`.
+3. Iniciar sesión como administrador en el escritorio: el **Tablero**, **Pedidos** e **Inventario**
+   ya muestran los pedidos, clientes y movimientos de demostración (si se incluyeron en el
+   asistente). También puedes iniciar sesión en la web como `laura.gomez@petfood.com` /
+   `Cliente1234!` para ver la experiencia de cliente.
+4. En el escritorio, **Pedidos** muestra pedidos en todos los estados; avanzar un pedido pendiente
+   hasta `Entregado` y verificar que el stock disminuye y el pago pasa a `Pagado`.
 5. Descargar el CSV en **Reportes** y verificar que incluye el pedido.
 
 ## 6. Limitaciones conocidas

@@ -28,6 +28,9 @@ def test_setup_wizard_validates_and_creates_admin(qtbot, uninitialized_settings:
     qtbot.addWidget(wizard)
     wizard.show()
 
+    # Por defecto se ofrecen datos de demostración para mostrar el sistema en funcionamiento
+    assert wizard.seed_demo_check.isChecked() is True
+
     # 1) Campos vacíos / inválidos
     wizard.store_input.setText("")
     wizard.name_input.setText("")

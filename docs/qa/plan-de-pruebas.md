@@ -68,7 +68,7 @@ escenarios de caso de uso, conjetura de errores y cobertura de ramas.
 ### 6.1 API REST — integración (pytest)
 
 Archivos: `apps/api/tests/test_health_catalog.py` (8), `test_auth.py` (7), `test_orders.py` (10),
-`test_customer.py` (3), `test_admin_catalog.py` (6). Total: **34**.
+`test_customer.py` (3), `test_admin_catalog.py` (6), `test_demo_data.py` (5). Total: **39**.
 
 | ID | Objetivo | Datos / pasos | Resultado esperado | RF | Estado |
 |---|---|---|---|---|---|
@@ -106,15 +106,19 @@ Archivos: `apps/api/tests/test_health_catalog.py` (8), `test_auth.py` (7), `test
 | TC-API-32 | Usuarios internos | Crear STAFF, cambiar rol/contraseña, desactivar, intentar degradar al último admin | Revocación de sesiones; 400 al protegerse a sí mismo o al último admin | RF-27, RN-10 | Aprobado |
 | TC-API-33 | Configuración de tienda | PUT válido; sin canales de entrega; moneda inválida | 200 y reflejo en `/settings/public`; 422 en inválidos | RF-28 | Aprobado |
 | TC-API-34 | Tablero, CSV y auditoría | Crear/pagar pedidos, `GET /admin/dashboard`, `GET /admin/reports/sales.csv`, `GET /admin/audit-logs` | KPIs coherentes; CSV UTF-8 con BOM y pedidos; auditoría con acciones | RF-29 a RF-31 | Aprobado |
+| TC-API-35 | Datos demo por defecto en base nueva | `seed_demo_data=True` (valor por defecto); iniciar app y consultar catálogo, login demo, tablero, pedidos, clientes, auditoría y movimientos | 3 clientes, 1 empleado y 11 pedidos; stock final coherente (p1=32, p4=5); tablero: 5 abiertos, ventas hoy 102 700, 30 días 468 700; un reembolso; historial de 6 eventos; Laura con 4 pedidos y 143 600 pagados | Demo / RF-31 | Aprobado |
+| TC-API-36 | Idempotencia de datos demo | Reiniciar la app con la misma base | No duplica pedidos (11), clientes (3) ni descuenta stock otra vez (p1=32) | Demo | Aprobado |
+| TC-API-37 | No contaminar tienda con actividad real | Crear un cliente real con `seed_demo_data=False`; reiniciar con `seed_demo_data=True` | No se insertan datos demo; el cliente demo no puede iniciar sesión; se conserva 1 cliente y 0 pedidos | Demo | Aprobado |
+| TC-API-38 | Desactivar datos demo | `seed_demo_data=False` | 0 clientes, 0 pedidos, stock original (p1=24) | Demo | Aprobado |
 
 ### 6.2 Aplicación de escritorio — interfaz (pytest-qt)
 
-Archivos: `test_ui_shell.py` (8), `test_ui_pages.py` (10). Total: **18 pruebas de UI** (más 26
+Archivos: `test_ui_shell.py` (8), `test_ui_pages.py` (10). Total: **18 pruebas de UI** (más 27
 pruebas de lógica/cliente/servidor/respaldos descritas en la sección 6.3).
 
 | ID | Objetivo | Acción | Resultado esperado | RF | Estado |
 |---|---|---|---|---|---|
-| TC-UI-01 | Validación del asistente inicial | Enviar vacío/errores; contraseñas distintas; datos válidos | Errores por campo; no avanza; al corregir crea admin y tienda | RF-32 | Aprobado |
+| TC-UI-01 | Validación del asistente inicial | Enviar vacío/errores; contraseñas distintas; datos válidos; casilla de datos demo | Errores por campo; no avanza; casilla «Incluir datos de demostración» marcada por defecto; al corregir crea admin y tienda | RF-32 | Aprobado |
 | TC-UI-02 | Login del personal | Vacío, credenciales malas, credenciales buenas | Mensajes de error; emite `logged_in`; sesión autenticada | RF-35 | Aprobado |
 | TC-UI-03 | Control del servidor | Iniciar, respaldar, alterar BD, restaurar, detener | Estado y botones coherentes; respaldo restaura datos; log visible | RF-33, RF-34, RF-36 | Aprobado |
 | TC-UI-04 | Puerto ocupado | Ocupar el puerto y pulsar Iniciar | Mensaje de error claro; servidor sigue detenido | RF-33 | Aprobado |
@@ -128,6 +132,7 @@ pruebas de lógica/cliente/servidor/respaldos descritas en la sección 6.3).
 | TC-UI-12 | Categorías y usuarios | Crear/ocultar/eliminar; crear empleado; login; desactivar | Validaciones; 409 con productos; login STAFF; cuenta desactivada 403 | RF-23, RF-27 | Aprobado |
 | TC-UI-13 | Reportes y auditoría | Presets de fechas, rango inválido, descarga CSV, filtros de auditoría | Archivo CSV con BOM y pedido; error de rango; filtros funcionan | RF-29, RF-30 | Aprobado |
 | TC-UI-14 | Tablero y clientes | Ver KPIs tras pedido y pago; buscar clientes | KPIs y gráfico se actualizan; búsqueda filtra | RF-26, RF-31 | Aprobado |
+| TC-UI-15 | Primer inicio del instalador con datos demo | Crear administrador en base nueva; iniciar API con `seed_demo_data=True`; iniciar sesión; reiniciar | Tablero con 11 pedidos, 5 abiertos, 3 clientes, stock bajo 1 y ventas de hoy 102 700; Laura inicia sesión y ve 4 pedidos; tras reiniciar siguen siendo 11 | Demo, RF-32 | Aprobado |
 
 ### 6.3 Lógica, infraestructura y respaldos (Python)
 
@@ -136,7 +141,7 @@ pruebas de lógica/cliente/servidor/respaldos descritas en la sección 6.3).
 | TC-LOG-01 | `test_config_and_formatting.py` (9) | Preferencias, puertos, URLs LAN, QR PNG, formato/parseo de moneda, fechas, transiciones | Aprobado |
 | TC-LOG-02 | `test_bootstrap_and_backups.py` (7) | Estado inicial, validación y creación del primer admin, respaldo ZIP, verificación, restauración, path traversal, idempotencia del seed | Aprobado |
 | TC-LOG-03 | `test_api_client_and_server.py::test_login/401/errors/download/upload/logout` (6) | Cliente httpx: tokens, reintento 401, errores por campo, descarga CSV, multipart, bloqueo del servidor | Aprobado |
-| TC-LOG-04 | `test_api_client_and_server.py::test_embedded_server*` (4) | Arranque real de uvicorn, health, SPA, puerto ocupado, reinicio, flujo de pedido y CSV | Aprobado |
+| TC-LOG-04 | `test_api_client_and_server.py` (servidor y primer inicio, 5) | Arranque real de uvicorn, health, SPA, puerto ocupado, reinicio, flujo de pedido y CSV, y primer inicio con datos de demostración | Aprobado |
 | TC-LOG-05 | `test_ui_pages.py::test_prepare_runtime_*` (2) | Selección de puerto libre y creación de `desktop.json` | Aprobado |
 
 ### 6.4 Web (Vitest + ESLint + build)
@@ -200,11 +205,11 @@ servidor. Resultado de la última ejecución: **154 verificaciones OK, 0 fallida
 
 | Suite | Ejecutadas | Aprobadas | Fallidas | Aprobación |
 |---|---|---|---|---|
-| pytest API | 34 | 34 | 0 | 100 % |
-| pytest escritorio (lógica + UI) | 44 | 44 | 0 | 100 % |
+| pytest API | 39 | 39 | 0 | 100 % |
+| pytest escritorio (lógica + UI) | 45 | 45 | 0 | 100 % |
 | Vitest web | 23 | 23 | 0 | 100 % |
 | JUnit Android | 6 | 6 | 0 | 100 % |
-| **Total automatizado** | **107** | **107** | **0** | **100 %** |
+| **Total automatizado** | **113** | **113** | **0** | **100 %** |
 | Prueba funcional E2E en vivo | 154 verificaciones | 154 | 0 | 100 % |
 | Locust | 306 solicitudes | 306 | 0 | 100 % |
 

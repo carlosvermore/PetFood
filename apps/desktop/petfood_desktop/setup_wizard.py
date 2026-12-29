@@ -7,6 +7,7 @@ from typing import Any
 from petfood_api.config import Settings
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QHBoxLayout,
     QLabel,
@@ -101,6 +102,19 @@ class SetupWizard(QDialog):
         passwords.addWidget(self.password_field, 1)
         passwords.addWidget(self.confirm_field, 1)
         outer.addLayout(passwords)
+
+        self.seed_demo_check = QCheckBox(
+            "Incluir datos de demostración (3 clientes, 1 empleado y 11 pedidos de ejemplo)"
+        )
+        self.seed_demo_check.setChecked(True)
+        outer.addWidget(self.seed_demo_check)
+        demo_hint = QLabel(
+            "Los datos de ejemplo te permiten ver de inmediato el tablero, los pedidos, "
+            "el inventario y los clientes. Desmarca la opción si prefieres iniciar tu tienda vacía."
+        )
+        demo_hint.setProperty("role", "muted")
+        demo_hint.setWordWrap(True)
+        outer.addWidget(demo_hint)
 
         actions = QHBoxLayout()
         actions.setSpacing(10)

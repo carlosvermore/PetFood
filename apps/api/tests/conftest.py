@@ -28,6 +28,7 @@ def settings(tmp_path: Path) -> Settings:
         login_max_attempts=5,
         login_lock_seconds=300,
         seed_default_admin=True,
+        seed_demo_data=False,
         cors_origins="http://localhost:5173",
     )
 

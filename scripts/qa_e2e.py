@@ -65,6 +65,7 @@ def main() -> int:
             port=port,
             environment="test",
             seed_default_admin=False,
+            seed_demo_data=False,
             login_max_attempts=5,
             login_lock_seconds=300,
         )
