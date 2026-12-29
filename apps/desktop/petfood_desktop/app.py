@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--data-dir",
         default=None,
-        help="Carpeta de datos (por defecto %LOCALAPPDATA%/PetFood en Windows).",
+        help="Carpeta de datos (por defecto %%LOCALAPPDATA%%/PetFood en Windows).",
     )
     known, qt_args = parser.parse_known_args(raw_args)
 
