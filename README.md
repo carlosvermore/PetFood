@@ -51,7 +51,8 @@ superior** conectado a la misma red Wi-Fi.
    un certificado comercial), elige **«Más información → Ejecutar de todas formas»**.
 3. Al terminar, abre **PetFood Hub** desde el menú Inicio o el acceso directo del escritorio.
 
-> **Alternativa portable:** descomprime `release\PetFoodHub-1.0.0-windows-x64-portable.zip` y
+> **Alternativa portable:** ejecuta directamente `release\PetFoodHub\PetFoodHub.exe` (ya está
+> descomprimido en `release\`) o descomprime `release\PetFoodHub-1.0.0-windows-x64-portable.zip` y
 > ejecuta `PetFoodHub\PetFoodHub.exe`. No instala nada; los datos se guardan igualmente en
 > `%LOCALAPPDATA%\PetFood`.
 

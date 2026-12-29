@@ -9,11 +9,12 @@ Todos los artefactos fueron generados el **2026-12-29** a partir del código de 
 | `PetFoodHub-1.0.0-windows-x64-portable.zip` | ~69,9 MB | Versión portable: descomprimir y ejecutar `PetFoodHub.exe`. |
 | `PetFood-1.0.0-android-debug.apk` | ~10,6 MB | APK Android para clientes (`com.petfood.app` 1.0.0, Android 8.0+, firmado con clave de depuración). |
 | `SHA256SUMS.txt` | — | Hashes SHA-256 de los tres artefactos anteriores. |
-| `PetFoodHub/` | ~153,9 MB | Carpeta generada por PyInstaller (salida de build, no se versiona). |
+| `PetFoodHub/` | ~156,2 MB | Versión portable ya descomprimida: ejecutar `PetFoodHub\PetFoodHub.exe` sin extraer el ZIP. |
 
-> La carpeta `release/PetFoodHub/` y los archivos de compilación intermedios no se versionan; se
-> regeneran con `scripts/build_desktop.ps1`. Los tres artefactos distribuibles y
-> `SHA256SUMS.txt` sí forman parte de la entrega.
+> La carpeta `release/PetFoodHub/` contiene la versión portable ya descomprimida, lista para
+> ejecutar directamente, y se actualiza con cada compilación (`scripts/build_desktop.ps1`). Los
+> archivos de compilación intermedios (`build/`) no se versionan. El instalador, el ZIP portable,
+> el APK, `SHA256SUMS.txt` y la carpeta `release/PetFoodHub/` forman parte de la entrega.
 
 ## 1. Requisitos
 

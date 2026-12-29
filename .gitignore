@@ -41,7 +41,10 @@ apps/desktop/build/
 apps/desktop/dist/
 apps/desktop/*.egg-info/
 /build/
-/release/PetFoodHub/
+# El portable ya descomprimido de release se versiona completo (incluye .pyd y cachés)
+!/release/PetFoodHub/**/*.pyd
+!/release/PetFoodHub/**/__pycache__/
+!/release/PetFoodHub/**/*.pyc
 
 # QA / tool outputs
 qa/tmp/
