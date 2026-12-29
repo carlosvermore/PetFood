@@ -69,7 +69,11 @@ métricas, instaladores y automatización de calidad.
     márgenes de 2,54 cm, portada, títulos jerárquicos, figuras centradas con pie, tabla de contenido
     paginada y referencias con hipervínculos; se genera con `scripts/build_ieee_docx.py` y se valida
     automáticamente (PDF no incluido).
-  - Pipeline de GitLab CI y script `scripts/quality.ps1`.
+  - Script `scripts/quality.ps1` para ejecutar la batería completa de calidad.
+  - Guía de puesta en funcionamiento en el `README.md` raíz (instalación para usuario final con
+    instalador, asistente, credenciales, APK, firewall, respaldos y verificación rápida; ejecución
+    desde el código fuente paso a paso; solución de problemas) y `README.md` propio en cada app
+    (`apps/api`, `apps/desktop`, `apps/web` y `apps/mobile`).
 - **Empaquetado**: ejecutable portable `PetFoodHub.exe` (PyInstaller), ZIP portable e instalador
   Windows `PetFoodHub-Setup-1.0.0-windows-x64.exe` (Inno Setup) con verificación de instalación,
   ejecución y desinstalación.
@@ -89,6 +93,8 @@ métricas, instaladores y automatización de calidad.
   el renderizado y el ancho de columna.
 - Dependencia Pillow actualizada a 13.0.0 tras la auditoría de vulnerabilidades (ver riesgo residual
   en `docs/iso/iso-27001.md`).
+- `python -m petfood_desktop --help` fallaba al formatear la ayuda porque `%LOCALAPPDATA%` no estaba
+  escapado para `argparse`; ahora la opción `--data-dir` se muestra correctamente.
 
 ### Seguridad
 

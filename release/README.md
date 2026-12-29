@@ -111,13 +111,25 @@ Get-Content release\SHA256SUMS.txt
 
 ```powershell
 uv sync
-cd apps/web; npm install; npm run build; cd ../..
-pwsh -File scripts/build_desktop.ps1
-cd apps/mobile; ./gradlew.bat assembleDebug; cd ../..
+cd apps\web; npm ci; npm run build; cd ..\..
+powershell -ExecutionPolicy Bypass -File scripts\build_desktop.ps1
+cd apps\mobile; .\gradlew.bat assembleDebug; cd ..\..
 ```
 
-Herramientas necesarias: `uv`, Node.js, JDK 17, Android SDK 35, PyInstaller (incluido en las
-dependencias de desarrollo) e Inno Setup 7 (o 6) para el instalador.
+- El **instalador** `.exe` solo se regenera si Inno Setup 6/7 está disponible (el script busca
+  `build\innosetup\ISCC.exe` y las carpetas de Inno Setup 6). Sin él, añade `-SkipInstaller` para
+  generar el ejecutable y el ZIP portable.
+- El **APK** se compila con Gradle: el resultado queda en
+  `apps\mobile\app\build\outputs\apk\debug\app-debug.apk` y se copia a `release\` si se desea
+  publicar una nueva versión.
+- `scripts\build_desktop.ps1` recalcula `release\SHA256SUMS.txt` con los artefactos presentes.
+
+Herramientas necesarias: `uv`, Node.js 20 LTS o superior, JDK 17, Android SDK 35
+(plataforma 35 y build-tools 35.0.0), PyInstaller (incluido en las dependencias de desarrollo) e
+Inno Setup 6 o 7 para el instalador.
+
+Guías por componente: [API](../apps/api/README.md) · [Escritorio](../apps/desktop/README.md) ·
+[Web](../apps/web/README.md) · [Android](../apps/mobile/README.md) · [README raíz](../README.md).
 
 ## 8. Solución de problemas
 
