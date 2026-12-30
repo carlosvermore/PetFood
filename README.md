@@ -507,7 +507,7 @@ interlineado sencillo, y **referencias con hipervínculos** clicables (las 17 re
 
 ## Repositorio y enlaces
 
-- **Repositorio GitHub:** _[pegar aquí el enlace del repositorio en GitHub]_
+- **Repositorio GitHub:** https://github.com/carlosvermore/PetFood
 - **Video de sustentación:** _pendiente de grabación por el equipo_ (guion en
   [`docs/video-guion.md`](docs/video-guion.md)).
 - **Autores:** _[completar nombres de los integrantes en `docs/ieee/proyecto.md` o directamente en
