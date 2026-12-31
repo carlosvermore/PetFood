@@ -1,4 +1,4 @@
-"""Genera el documento IEEE de PetFood en Word (.docx) a partir de docs/ieee/proyecto.md.
+"""Genera el informe del proyecto PetFood en Word (.docx) a partir de docs/informe/informe.md.
 
 Formato aplicado:
 - Arial 12 en el cuerpo, interlineado 1,5 y margenes de 2,54 cm en los cuatro lados.
@@ -9,9 +9,9 @@ Formato aplicado:
 - Referencias con hipervínculos clicables y libros con URL de disponibilidad.
 
 Uso:
-    uv run python scripts/build_ieee_docx.py                 # genera, pagina con Word y valida
-    uv run python scripts/build_ieee_docx.py --skip-word     # genera sin consultar Word
-    uv run python scripts/build_ieee_docx.py --validate      # solo valida el .docx
+    uv run python scripts/build_informe_docx.py                 # genera, pagina con Word y valida
+    uv run python scripts/build_informe_docx.py --skip-word     # genera sin consultar Word
+    uv run python scripts/build_informe_docx.py --validate      # solo valida el .docx
 """
 
 from __future__ import annotations
@@ -45,12 +45,15 @@ from lxml import etree
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SOURCE = ROOT / "docs" / "ieee" / "proyecto.md"
-DEFAULT_OUTPUT = ROOT / "docs" / "ieee" / "PetFood_IEEE.docx"
+DEFAULT_SOURCE = ROOT / "docs" / "informe" / "informe.md"
+DEFAULT_OUTPUT = ROOT / "docs" / "informe" / "PetFood_Informe.docx"
 MERMAID_FIGURES = (
-    ROOT / "docs" / "ieee" / "figuras" / "figura1_arquitectura.png",
-    ROOT / "docs" / "ieee" / "figuras" / "figura2_modelo_er.png",
-    ROOT / "docs" / "ieee" / "figuras" / "figura3_estados_pedido.png",
+    ROOT / "docs" / "informe" / "figuras" / "figura1_arquitectura.png",
+    ROOT / "docs" / "informe" / "figuras" / "figura2_casos_uso.png",
+    ROOT / "docs" / "informe" / "figuras" / "figura3_clases.png",
+    ROOT / "docs" / "informe" / "figuras" / "figura4_modelo_er.png",
+    ROOT / "docs" / "informe" / "figuras" / "figura5_estados_pedido.png",
+    ROOT / "docs" / "informe" / "figuras" / "figura6_secuencia_checkout.png",
 )
 
 FONT_NAME = "Arial"
@@ -71,37 +74,54 @@ CONTENT_WIDTH_CM = round(PAGE_WIDTH_CM - 2 * MARGIN_CM, 2)  # 16,51 cm
 MAX_FIGURE_WIDTH_CM = 16.3
 MAX_FIGURE_HEIGHT_CM = 12.5
 
-EXPECTED_FIGURES = 5
-EXPECTED_DATA_TABLES = 7
-EXPECTED_REFERENCES = 17
+EXPECTED_FIGURES = 8
+EXPECTED_DATA_TABLES = 14
+EXPECTED_REFERENCES = 20
 
 # Ancho (cm) de las columnas de cada tabla de datos, en orden de aparicion. Suman 16,5 cm.
 TABLE_WIDTHS_CM: dict[int, list[float]] = {
-    1: [1.7, 7.2, 7.6],
-    2: [3.6, 4.5, 2.4, 6.0],
-    3: [7.6, 2.7, 6.2],
-    4: [4.0, 4.7, 2.6, 2.6, 2.6],
-    5: [10.0, 6.5],
-    6: [7.0, 9.5],
-    7: [4.2, 8.8, 3.5],
+    1: [3.5, 13.0],
+    2: [3.2, 5.2, 8.1],
+    3: [1.7, 7.2, 7.6],
+    4: [3.6, 4.5, 2.4, 6.0],
+    5: [2.2, 3.0, 2.8, 3.0, 2.8, 2.7],
+    6: [3.0, 6.0, 7.5],
+    7: [3.4, 3.6, 5.3, 4.2],
+    8: [5.2, 6.3, 2.0, 3.0],
+    9: [4.0, 4.7, 2.6, 2.6, 2.6],
+    10: [10.0, 6.5],
+    11: [7.0, 9.5],
+    12: [4.0, 6.0, 6.5],
+    13: [2.8, 5.2, 8.5],
+    14: [4.2, 8.8, 3.5],
 }
 TABLE_CENTERED_COLUMNS: dict[int, set[int]] = {
     1: {0},
-    2: {2, 3},
-    3: set(),
-    4: {2, 3, 4},
-    5: {1},
-    6: {1},
-    7: {2},
+    2: set(),
+    3: {0},
+    4: {2, 3},
+    5: set(),
+    6: set(),
+    7: set(),
+    8: {2, 3},
+    9: {2, 3, 4},
+    10: {1},
+    11: {1},
+    12: set(),
+    13: set(),
+    14: {2},
 }
 
 COVER_PLACEHOLDERS = {
-    "institucion": "[Nombre de la universidad]",
-    "facultad": "[Facultad o dependencia]",
-    "programa": "[Programa académico]",
-    "docente": "[Nombre del docente]",
-    "ciudad": "[Ciudad]",
-    "subtitulo": "Documento de proyecto — Formato IEEE",
+    "institucion": "CORPORACIÓN UNIFICADA NACIONAL DE EDUCACIÓN SUPERIOR – CUN",
+    "facultad": "Escuela de Ingeniería",
+    "programa": "Programa académico: Ingeniería de Sistemas",
+    "docente": "MIGUEL ANGEL VILLAMIL BUSTOS",
+    "ciudad": "Bogotá",
+    "subtitulo": (
+        "PetFood: sistema multiplataforma de gestión de pedidos para tiendas de mascotas "
+        "en red local con enfoque de calidad ISO"
+    ),
 }
 
 SECTPR_AFTER_PGNUMTYPE = (
@@ -154,6 +174,7 @@ PLACEHOLDER_RE = re.compile(
     r"Nombre del integrante \d+"
     r"|Programa académico(?:, Universidad)?"
     r"|Integrante \d+"
+    r"|Por definir"
     r"|pegar aquí[^\]]*"
     r"|%"
     r"|Backend[^\]]*"
@@ -393,7 +414,10 @@ def parse_blocks(lines: list[str]) -> list[Block]:
 
 def is_placeholder(text: str) -> bool:
     """Indica si el texto es un marcador pendiente de completar por el equipo."""
-    return bool(PLACEHOLDER_RE.match(text.strip()))
+    normalized = text.strip()
+    if re.fullmatch(r"Integrante \d+", normalized):
+        return True
+    return bool(PLACEHOLDER_RE.match(normalized))
 
 
 def parse_inline(text: str, *, bold: bool = False, italic: bool = False) -> list[Segment]:
@@ -695,7 +719,7 @@ def configure_styles(doc: Document) -> None:
         keep_with_next=True,
     )
 
-    code_style = get_or_add_paragraph_style(doc, "Codigo IEEE")
+    code_style = get_or_add_paragraph_style(doc, "Codigo Informe")
     set_style_font(code_style, size=10)
     set_style_paragraph(
         code_style,
@@ -706,7 +730,7 @@ def configure_styles(doc: Document) -> None:
         keep_together=True,
     )
 
-    table_style = get_or_add_paragraph_style(doc, "Tabla IEEE")
+    table_style = get_or_add_paragraph_style(doc, "Tabla Informe")
     set_style_font(table_style, size=10)
     set_style_paragraph(
         table_style,
@@ -984,6 +1008,15 @@ def add_article_header(doc: Document, title: str, meta_lines: list[str]) -> None
     title_paragraph.paragraph_format.page_break_before = True
     title_run = title_paragraph.add_run(title)
     apply_run_font(title_run, size=16, bold=True)
+
+    subtitle_paragraph = doc.add_paragraph()
+    subtitle_fmt = subtitle_paragraph.paragraph_format
+    subtitle_fmt.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    subtitle_fmt.space_before = Pt(0)
+    subtitle_fmt.space_after = Pt(8)
+    subtitle_fmt.line_spacing = 1.5
+    subtitle_run = subtitle_paragraph.add_run(COVER_PLACEHOLDERS["subtitulo"])
+    apply_run_font(subtitle_run, size=12, italic=True)
 
     meta_parts: list[str] = []
     for line in meta_lines:
@@ -1312,9 +1345,9 @@ class Renderer:
         for line_index, line in enumerate(lines):
             if line_index == 0:
                 paragraph = cell.paragraphs[0]
-                paragraph.style = self.doc.styles["Codigo IEEE"]
+                paragraph.style = self.doc.styles["Codigo Informe"]
             else:
-                paragraph = cell.add_paragraph(style="Codigo IEEE")
+                paragraph = cell.add_paragraph(style="Codigo Informe")
             fmt = paragraph.paragraph_format
             fmt.alignment = WD_ALIGN_PARAGRAPH.LEFT
             fmt.space_before = Pt(0)
@@ -1360,7 +1393,7 @@ class Renderer:
                 elif is_total:
                     shade_cell(cell, TABLE_TOTAL_FILL)
                 paragraph = cell.paragraphs[0]
-                paragraph.style = self.doc.styles["Tabla IEEE"]
+                paragraph.style = self.doc.styles["Tabla Informe"]
                 fmt = paragraph.paragraph_format
                 fmt.alignment = (
                     WD_ALIGN_PARAGRAPH.CENTER
@@ -1430,11 +1463,11 @@ def compose_document(
 
     properties = doc.core_properties
     properties.title = title
-    properties.subject = "Calidad de Software — Documento IEEE"
-    properties.author = "Equipo PetFood"
+    properties.subject = "Calidad de Software — Proyecto"
+    properties.author = ", ".join(extract_authors(meta_lines))
     properties.last_modified_by = "Equipo PetFood"
     properties.keywords = "PetFood, calidad de software, ISO 9001, ISO/IEC 27001, ISO/IEC 25010"
-    properties.comments = "Generado con scripts/build_ieee_docx.py"
+    properties.comments = "Generado con scripts/build_informe_docx.py"
     properties.category = "Documento academico"
     properties.language = "es-CO"
     properties.created = datetime(2026, 12, 28, 12, 0, 0)
@@ -1731,7 +1764,7 @@ def validate_document(
                 continue
             if level in heading_counts:
                 heading_counts[level] += 1
-    check(heading_counts[1] >= 10, "Faltan titulos de nivel 1 (secciones)")
+    check(heading_counts[1] >= 4, "Faltan titulos de nivel 1 (capitulos)")
     check(heading_counts[2] >= 5, "Faltan titulos de nivel 2 (subsecciones)")
 
     # 3. Interlineado 1,5 en todos los párrafos de texto del cuerpo.
@@ -1865,11 +1898,17 @@ def validate_document(
 
     # 9. Marcadores resaltados (incluye portada, cuerpo y tablas).
     highlighted = 0
+    unhighlighted_placeholders: list[str] = []
     for paragraph in [*doc.paragraphs, *(p for t in doc.tables for p in _iter_table_paragraphs(t))]:
         for run in paragraph.runs:
             if run.font.highlight_color == WD_COLOR_INDEX.YELLOW:
                 highlighted += 1
-    check(highlighted >= 15, f"Muy pocos marcadores resaltados ({highlighted})")
+            elif is_placeholder(run.text):
+                unhighlighted_placeholders.append(run.text.strip())
+    check(
+        not unhighlighted_placeholders,
+        f"Marcadores pendientes sin resaltar: {unhighlighted_placeholders[:4]}",
+    )
 
     # 10. Tabla de contenido: una entrada por titulo, enlace interno y pagina.
     toc_entries = [
@@ -1900,8 +1939,11 @@ def validate_document(
             toc_pages.append(int(match.group(1)))
     toc_text = "\n".join(paragraph.text for paragraph in toc_entries)
     check(
-        "I. INTRODUCCIÓN" in toc_text and "REFERENCIAS" in toc_text,
-        "La tabla de contenido no contiene las secciones esperadas",
+        "CAPÍTULO 1: ANTEPROYECTO" in toc_text
+        and "CAPÍTULO 2: APLICACIÓN" in toc_text
+        and "CAPÍTULO 3: CONCLUSIONES" in toc_text
+        and "REFERENCIAS" in toc_text,
+        "La tabla de contenido no contiene los capitulos esperados",
     )
     if require_toc:
         check(
@@ -1914,7 +1956,7 @@ def validate_document(
 
     if issues:
         details = "\n  - ".join(issues)
-        raise ValueError(f"El documento no cumple el formato IEEE:\n  - {details}")
+        raise ValueError(f"El documento no cumple el formato del proyecto:\n  - {details}")
 
     return {
         "archivo": str(path),
@@ -1938,7 +1980,7 @@ def main(argv: list[str] | None = None) -> int:
     """Punto de entrada de la linea de comandos."""
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(
-        description="Genera y valida el documento IEEE de PetFood en formato .docx"
+        description="Genera y valida el Proyecto PetFood en formato .docx"
     )
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)

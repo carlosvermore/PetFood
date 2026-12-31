@@ -2,7 +2,7 @@
 
 **Versión:** 1.0 · **Fecha:** 2026-12-28 · **Proyecto:** PetFood · **Código:** NA-project
 
-Este documento sigue la estructura de IEEE/ISO/IEC/IEEE 29148 para la especificación de requisitos
+Este documento sigue la estructura de ISO/IEC/IEEE 29148 para la especificación de requisitos
 y es la referencia para el diseño, las pruebas y el mapeo de calidad (ISO/IEC 25010). Los
 identificadores `RF-xx`, `RNF-xx` y `RN-xx` se usan en la matriz de trazabilidad de
 [`docs/qa/plan-de-pruebas.md`](qa/plan-de-pruebas.md).
@@ -28,7 +28,7 @@ mascotas que opera en una red local (Wi-Fi/LAN), sin pasarela de pago en línea.
 - Servidor local embebido en la aplicación de escritorio que aloja la API REST, la base SQLite, las
   imágenes y la web compilada, accesible desde otros dispositivos de la misma red.
 - Operación sin conexión a Internet (solo se requiere conectividad LAN).
-- Artefactos académicos: documento IEEE, UML, mapeo ISO, plan de pruebas, métricas, video.
+- Artefactos académicos: informe del proyecto, UML, mapeo ISO, plan de pruebas, métricas, video.
 
 **Fuera de alcance**
 
@@ -68,7 +68,7 @@ considera un requisito funcional del negocio sino una ayuda de demostración y p
 | Empleado (`STAFF`) | Personal de mostrador que opera el día a día. | Gestionar pedidos, productos, categorías e inventario; atender clientes. |
 | Administrador (`ADMIN`) | Dueño o responsable de la tienda. | Todo lo del empleado + configuración, usuarios, reportes, auditoría y respaldos. |
 | Anfitrión / Sistema | PC con PetFood Hub que aloja el servidor. | Operación estable, respaldos, visibilidad del estado del servidor y dirección LAN/QR. |
-| Docente / evaluador | Revisor académico del proyecto. | Evidencia de calidad, trazabilidad, métricas y documentación IEEE/ISO. |
+| Docente / evaluador | Revisor académico del proyecto. | Evidencia de calidad, trazabilidad, métricas y documentación del informe/ISO. |
 
 ## 2. Requisitos funcionales
 

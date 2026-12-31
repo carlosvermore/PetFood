@@ -3,8 +3,9 @@
 **Duración objetivo:** 7 a 9 minutos · **Formato:** 1080p (16:9), audio claro · **Idioma:** español
 **Enlace del video:** _[pegar aquí el enlace definitivo cuando el equipo lo grabe y publique]_
 
-> El video debe ser **grabado por el equipo** (no se incluye un video prefabricado). Este guion
-> indica qué mostrar, qué decir y en qué orden para cubrir todos los criterios de evaluación.
+> El video debe ser **grabado por el equipo** (no se incluye un video prefabricado), con
+> **verificación visual habilitada y los cuatro integrantes con cámara activa**. Este guion indica
+> qué mostrar, qué decir y en qué orden para cubrir todos los criterios de evaluación.
 
 ## 1. Preparación previa (checklist)
 
@@ -24,7 +25,8 @@
       posible; usar una resolución 1920×1080 al 100 % de escala.
 - [ ] Probar audio (micrófono) con una grabación corta; usar OBS Studio, PowerPoint «Grabar
       presentación» o Windows Game Bar (Win+G).
-- [ ] Asignar quién narra cada escena (pueden alternar integrantes).
+- [ ] Asignar quién narra cada escena y confirmar que **los cuatro integrantes participan con cámara
+      activa** explicando el sistema, los hallazgos de calidad y la aplicación de las normas.
 
 ## 2. Guion escena por escena
 
@@ -184,7 +186,7 @@ PetFood Hub, API en `:8000`, web y app Android en la LAN.
 1. Editar si es necesario (recortar pausas, zoom al código/diagramas; subtítulos opcionales).
 2. Subir el video a YouTube (no listado), Google Drive o OneDrive con permiso de lectura para el
    docente.
-3. Reemplazar los marcadores `[pegar aquí el enlace...]` en `README.md`, `docs/ieee/proyecto.md`
-   y este documento; actualizar los datos de portada y regenerar `docs/ieee/PetFood_IEEE.docx` con
-   `uv run python scripts/build_ieee_docx.py`.
+3. Reemplazar los marcadores `[pegar aquí el enlace...]` en `README.md`, `docs/informe/informe.md`
+   y este documento; actualizar los datos de portada y regenerar `docs/informe/PetFood_Informe.docx`
+   con `uv run python scripts/build_informe_docx.py`.
 4. Hacer commit y push al repositorio GitHub.

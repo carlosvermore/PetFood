@@ -21,4 +21,4 @@ en la última semana para el gráfico del tablero. El estilo se aplica con la ho
 | `desktop/11-auditoria.png` | Auditoría | Bitácora de acciones sensibles (solo administradores). |
 
 Las capturas fueron verificadas visualmente durante el desarrollo; sirven como evidencia de
-interfaz para el documento IEEE, el plan de pruebas y la sustentación.
+interfaz para el informe del proyecto, el plan de pruebas y la sustentación.

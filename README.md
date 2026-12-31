@@ -5,7 +5,7 @@ mascotas. Funciona en una red Wi-Fi local: la **aplicación de escritorio** aloj
 de datos, la **web** se sirve desde esa misma API y la **app Android** se conecta por LAN. No
 requiere Internet ni pasarelas de pago.
 
-> Proyecto académico de **Calidad de Software**. Documento IEEE, UML, normas ISO, métricas,
+> Proyecto académico de **Calidad de Software**. Documento Proyecto, UML, normas ISO, métricas,
 > pruebas, ADR y guion de sustentación en [`docs/`](docs/). Versión entregada: **1.0.0**.
 
 ## Resultados de calidad (v1.0.0)
@@ -396,7 +396,7 @@ ejemplo:
 | Escritorio anfitrión + panel | [`apps/desktop`](apps/desktop/README.md) | Python 3.12, PySide6 | `PetFoodHub-Setup-1.0.0-windows-x64.exe`, ZIP portable |
 | Web (tienda + administración) | [`apps/web`](apps/web/README.md) | React 19, TypeScript, Vite 6, Tailwind CSS v4 | Build servido por la API |
 | App móvil de cliente | [`apps/mobile`](apps/mobile/README.md) | Kotlin 2.0, Jetpack Compose (Material 3) | `PetFood-1.0.0-android-debug.apk` |
-| Documentación y QA | `docs/`, `qa/` | Markdown, Mermaid, reportes generados | IEEE, UML, ISO, métricas |
+| Documentación y QA | `docs/`, `qa/` | Markdown, Mermaid, reportes generados | Informe, UML, ISO, métricas |
 
 ## Arquitectura en una imagen
 
@@ -473,8 +473,8 @@ Python y web.
 
 ## Documentación
 
-- [Documento IEEE del proyecto (fuente Markdown)](docs/ieee/proyecto.md) y
-  [versión Word (.docx)](docs/ieee/PetFood_IEEE.docx)
+- [Proyecto (fuente Markdown)](docs/informe/informe.md) y
+  [versión Word (.docx)](docs/informe/PetFood_Informe.docx)
 - [Especificación de requisitos](docs/requisitos.md)
 - [Arquitectura y UML (Mermaid)](docs/uml/README.md)
 - [Sistema de calidad y normas ISO](docs/iso/README.md):
@@ -487,22 +487,23 @@ Python y web.
 - [Artefactos de la versión y verificación](release/README.md)
 - [Bitácora de cambios](CHANGELOG.md)
 
-### Documento IEEE en Word
+### Proyecto en Word
 
-`docs/ieee/PetFood_IEEE.docx` se genera a partir de `docs/ieee/proyecto.md` con
-`uv run python scripts/build_ieee_docx.py` y aplica el formato solicitado: **Arial 12** en el
-cuerpo, **interlineado 1,5**, **márgenes de 2,54 cm**, **portada** independiente sin numeración,
-**títulos jerárquicos** (Heading 1/2/3), **figuras centradas con pie** (`Fig. N.`), **tabla de
-contenido** con enlaces internos y números de página, **tablas y código en Arial 10** con
-interlineado sencillo, y **referencias con hipervínculos** clicables (las 17 referencias).
+`docs/informe/PetFood_Informe.docx` se genera a partir de `docs/informe/informe.md` con
+`uv run python scripts/build_informe_docx.py`. El documento se titula **Proyecto**, se estructura
+en tres capítulos —**Anteproyecto**, **Aplicación** y **Conclusiones**— y aplica el formato
+solicitado: **Arial 12** en el cuerpo, **interlineado 1,5**, **márgenes de 2,54 cm**, **portada**
+independiente sin numeración, **títulos jerárquicos** (Heading 1/2/3), **figuras centradas con pie**
+(`Fig. N.`), **tabla de contenido** con enlaces internos y números de página, **tablas y código en
+Arial 10** con interlineado sencillo, y **20 referencias con hipervínculos** clicables.
 
-- Los datos pendientes del equipo (institución, programa, autores, docente, ciudad, porcentajes y
-  enlace del video) aparecen **resaltados en amarillo** en el `.docx`; se pueden editar directamente
-  en Word o en `docs/ieee/proyecto.md` y regenerar el documento.
+- Los datos pendientes del equipo (el nombre definitivo del integrante 4 y el enlace del video de
+  sustentación) aparecen **resaltados en amarillo** en el `.docx`; se pueden editar directamente en
+  Word o en `docs/informe/informe.md` y regenerar el documento.
 - En Windows con Microsoft Word instalado, el generador consulta Word en solo lectura para calcular
   la página de cada título y deja la tabla de contenido paginada; `--skip-word` omite ese paso y
   `--validate` verifica el archivo generado. El script no guarda cambios desde Word ni genera PDF.
-- Las figuras 1–3 (Mermaid) están en `docs/ieee/figuras/` y las capturas en
+- Las figuras 1–6 (Mermaid) están en `docs/informe/figuras/` y las capturas de escritorio en
   `docs/evidencias/desktop/`.
 
 ## Repositorio y enlaces
@@ -510,8 +511,7 @@ interlineado sencillo, y **referencias con hipervínculos** clicables (las 17 re
 - **Repositorio GitHub:** https://github.com/carlosvermore/PetFood
 - **Video de sustentación:** _pendiente de grabación por el equipo_ (guion en
   [`docs/video-guion.md`](docs/video-guion.md)).
-- **Autores:** _[completar nombres de los integrantes en `docs/ieee/proyecto.md` o directamente en
-  `docs/ieee/PetFood_IEEE.docx`]_
+- **Autores:** Carlos Andres Vergara Morelo, Jaiber Raul Espitia Espitia, Harold e Integrante 4.
 
 ## Estructura
 
@@ -521,9 +521,9 @@ apps/
   desktop/   Aplicación PySide6, servidor embebido, respaldos, pruebas, launcher y README
   web/       Aplicación React + TypeScript (tienda y administración) y README
   mobile/    Proyecto Android Kotlin + Jetpack Compose (Gradle Wrapper incluido) y README
-docs/        IEEE, requisitos, UML, ISO, QA, métricas, ADR, guion de video y evidencias
+docs/        Proyecto, requisitos, UML, ISO, QA, métricas, ADR, guion de video y evidencias
 qa/          Evidencias de pruebas (pytest, cobertura, Bandit, pip-audit, Radon, Locust, web/Android)
-scripts/     Automatización: calidad, build de escritorio, documento IEEE, capturas, carga y medios
+scripts/     Automatización: calidad, build de escritorio, Proyecto, capturas, carga y medios
 packaging/   Spec de PyInstaller, icono e instalador Inno Setup
 release/     Instaladores, APK, checksums y guía de artefactos
 ```

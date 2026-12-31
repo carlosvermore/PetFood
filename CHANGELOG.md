@@ -87,11 +87,11 @@ métricas, instaladores y automatización de calidad.
   - Prueba funcional E2E en vivo (`scripts/qa_e2e.py`): 154 verificaciones sobre servidor real
     temporal (web compilada, catálogo, autenticación, pedidos, administración y respaldo/restauración)
     con evidencia en `qa/qa-funcional-e2e.txt`.
-  - Documento IEEE, requisitos, UML, ADR, mapeo ISO 9001/27001/25010/29119, plan de pruebas,
+  - Informe del proyecto, requisitos, UML, ADR, mapeo ISO 9001/27001/25010/29119, plan de pruebas,
     métricas, guion de video y bitácora.
-  - Documento IEEE también en Word (`docs/ieee/PetFood_IEEE.docx`) con Arial 12, interlineado 1,5,
+  - Versión Word del informe (`docs/informe/PetFood_Informe.docx`) con Arial 12, interlineado 1,5,
     márgenes de 2,54 cm, portada, títulos jerárquicos, figuras centradas con pie, tabla de contenido
-    paginada y referencias con hipervínculos; se genera con `scripts/build_ieee_docx.py` y se valida
+    paginada y referencias con hipervínculos; se genera con `scripts/build_informe_docx.py` y se valida
     automáticamente (PDF no incluido).
   - Script `scripts/quality.ps1` para ejecutar la batería completa de calidad.
   - Guía de puesta en funcionamiento en el `README.md` raíz (instalación para usuario final con
